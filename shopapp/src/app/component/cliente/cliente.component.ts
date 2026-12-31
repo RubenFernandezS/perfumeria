@@ -4,8 +4,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Address } from 'src/app/model/address';
 import { Cliente } from 'src/app/model/cliente';
+import { Demo } from 'src/app/model/demo';
 import { mensajeError } from 'src/app/services/api.interceptor';
 import { ClienteService } from 'src/app/services/cliente.service';
+import { DemoService } from 'src/app/services/demo.service';
 
 @Component({
   selector: 'app-cliente',
@@ -18,6 +20,8 @@ export class ClienteComponent implements OnInit {
   public address?: Address = null;
 
   public clientForm;
+  // undefined mientras no se sabe: así nadie empieza a escribir en un formulario que va a desaparecer
+  public demo?: Demo | null;
 
   @ViewChild('btnClose') btnClose: ElementRef;
   constructor(
@@ -25,10 +29,12 @@ export class ClienteComponent implements OnInit {
     private snackBar: MatSnackBar,
     private formBuilder: FormBuilder,
     private router: Router,
+    private demoService: DemoService,
   ) {}
 
   ngOnInit(): void {
     this.initFormBuilder();
+    this.demoService.demo.subscribe((demo) => (this.demo = demo));
   }
 
   initFormBuilder() {

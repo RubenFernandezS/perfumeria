@@ -61,10 +61,10 @@
 
             </div>
             <div class="card-footer" *ngIf="client == null && lstPerfumes.length > 0">
-                <h2>Para continuar la compra selecciona una opción</h2>
+                <h2>{{ demo ? 'Para continuar la compra, inicie sesión' : 'Para continuar la compra, seleccione una opción' }}</h2>
             </div>
             <div class="card-footer" *ngIf="client == null && lstPerfumes.length > 0">
-                <button class="btn btn-success me-2" routerLink="/cliente">Registrarse</button>
+                <button class="btn btn-success me-2" routerLink="/cliente" *ngIf="!demo">Registrarse</button>
                 <button class="btn btn-primary ms-2" routerLink="/login">Iniciar Sesión</button>
             </div>
             <div class="card-footer" *ngIf="client != null && lstPerfumes.length > 0">

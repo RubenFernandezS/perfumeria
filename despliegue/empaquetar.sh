@@ -22,4 +22,6 @@ tar czf "$SALIDA/perfumeria-app.tar.gz" -C "$RAIZ/shopapp/dist/shop-app" .
 # Sin la entrada de la carpeta: al extraer no cambia los permisos de la del servidor
 (cd "$RAIZ/despliegue/fotos" && tar czf "$SALIDA/perfumeria-fotos.tar.gz" *.webp)
 cp "$RAIZ/despliegue/"{instalar.sh,nginx-perfumeria.py,migracion.sql} "$SALIDA/"
+# Tablas de la base de la demostración; instalar.sh solo lo carga si está vacía
+cp "$RAIZ/edu-final.sql" "$SALIDA/esquema.sql"
 ls -lh "$SALIDA"

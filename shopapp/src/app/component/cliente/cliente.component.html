@@ -1,4 +1,12 @@
-<div class="container">
+<div class="container my-4" *ngIf="demo">
+  <h1>Registro</h1>
+  <div class="alert alert-info">
+    En la demostración no se crean cuentas: no hace falta que escriba sus datos personales.
+  </div>
+  <a class="btn btn-primary" routerLink="/login">Ir a la entrada</a>
+</div>
+
+<div class="container" *ngIf="demo === null">
   <div class="row mt-2">
     <h1>Datos Personales</h1>
   </div>

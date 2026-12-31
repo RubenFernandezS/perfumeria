@@ -267,7 +267,9 @@
             <mat-option value="Inactivo">Inactivo</mat-option>
           </mat-select>
         </mat-form-field>
-        <div class="mb-3">
+        <p class="alert alert-info" *ngIf="demo">En la demostración no se suben fotos.</p>
+        <!-- Se oculta en lugar de quitarse: limpiar() usa el campo de archivo -->
+        <div class="mb-3" [hidden]="!!demo">
           <label for="fileInput" class="form-label">Seleccionar imagen</label>
           <input
             type="file"

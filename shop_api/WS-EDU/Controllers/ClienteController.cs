@@ -58,7 +58,8 @@ namespace WS_EDU.Controllers
             return cliente == null ? NoContent() : Ok(new Sesion(cliente.Idcliente, cliente.Nombre, cliente.Rol));
         }
 
-        [HttpPost, AllowAnonymous, EnableRateLimiting("acceso")]
+        // En la demostración las cuentas son compartidas: lo que alguien escribiera lo verían los demás
+        [HttpPost, AllowAnonymous, EnableRateLimiting("acceso"), NoEnDemo]
         public async Task<IActionResult> CreateCliente([FromBody] ClientDTO nuevo)
         {
             if ((nuevo.Contrasenia ?? "").Length < Claves.Minimo) return ClaveCorta();
@@ -68,7 +69,7 @@ namespace WS_EDU.Controllers
             return Ok(await AbrirSesion(cliente!));
         }
 
-        [HttpPut]
+        [HttpPut, NoEnDemo]
         public async Task<IActionResult> UpdateCliente([FromBody] ResponseClientBackend datos)
         {
             var cambio = datos.Cliente;
@@ -98,7 +99,7 @@ namespace WS_EDU.Controllers
             return Ok(new { message = "Ok" });
         }
 
-        [HttpDelete("{id:int}")]
+        [HttpDelete("{id:int}"), NoEnDemo]
         public async Task<IActionResult> DeleteCliente(int id)
         {
             if (id == MiId) return BadRequest(new Aviso("No puede eliminar su propia cuenta"));

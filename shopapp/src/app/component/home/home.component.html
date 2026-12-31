@@ -7,6 +7,15 @@
   ></mat-progress-bar>
 </div>
 
+<aside
+  class="alert alert-info d-flex flex-wrap align-items-center justify-content-center gap-2 text-center py-2 mx-2 mt-2 mb-0"
+  aria-label="Probar la demostración"
+  *ngIf="ofrecerDemo | async"
+>
+  <span>Pruebe la tienda como cliente o como administrador, sin registrarse.</span>
+  <a class="btn btn-primary btn-sm" routerLink="/login">Probar</a>
+</aside>
+
 <div class="container-alert">
   <h1 class="alerta">
     ⚠️ Página de pruebas — ningún pedido será procesado ni entregado

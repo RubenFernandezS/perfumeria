@@ -7,6 +7,9 @@ import { Router } from '@angular/router';
 import { CarritoComprasService } from 'src/app/services/carrito-compras.service';
 import { Perfume } from 'src/app/model/perfume';
 import { mensajeError } from 'src/app/services/api.interceptor';
+import { ClienteService } from 'src/app/services/cliente.service';
+import { DemoService } from 'src/app/services/demo.service';
+import { combineLatest, from, map, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -38,7 +41,15 @@ export class HomeComponent implements OnInit {
     private snackBar: MatSnackBar,
     private router: Router,
     private carrito: CarritoComprasService,
+    private clienteService: ClienteService,
+    private demoService: DemoService,
   ) {}
+
+  // Se espera a saber si hay sesión, para que la franja no aparezca y se quite enseguida
+  public readonly ofrecerDemo = from(this.clienteService.sesionLista).pipe(
+    switchMap(() => combineLatest([this.demoService.demo, this.clienteService.client])),
+    map(([demo, sesion]) => !!demo && !sesion),
+  );
 
   ngOnInit() {
     this.getPerfumes();

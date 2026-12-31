@@ -18,6 +18,9 @@ var conexion = builder.Configuration.GetConnectionString("MySqlConnection");
 if (string.IsNullOrWhiteSpace(conexion))
     throw new InvalidOperationException(
         "Falta ConnectionStrings:MySqlConnection. En el servidor va en /etc/perfumeria-api.env; en desarrollo, en user-secrets.");
+// En la demostración siempre se usa una base terminada en _demo: el reinicio nunca toca la real
+var demo = Demo.Activo(builder.Configuration);
+if (demo) conexion = Demo.Conexion(conexion);
 var mysql = new MySQLConfiguration(conexion);
 
 if (esClaveAdmin)
@@ -37,6 +40,11 @@ builder.Services.AddScoped<IPerfumeRepository, PerfumeRepository>();
 builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<IImagenStorage, ImagenStorage>();
+if (demo)
+{
+    builder.Services.AddSingleton<DemoRepository>();
+    builder.Services.AddHostedService<DemoReinicio>();
+}
 
 // En producción la página y la API comparten dominio: CORS solo hace falta para ng serve
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p

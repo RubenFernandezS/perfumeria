@@ -1,5 +1,5 @@
 # Se ejecutan en Linux: con finales de línea de Windows fallan
 *.sh text eol=lf
 *.py text eol=lf
-despliegue/*.sql text eol=lf
+*.sql text eol=lf
 *.webp binary

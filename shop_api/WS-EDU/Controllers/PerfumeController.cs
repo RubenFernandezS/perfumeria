@@ -12,11 +12,13 @@ namespace WS_EDU.Controllers
     {
         private readonly IPerfumeRepository _perfumes;
         private readonly IImagenStorage _imagenes;
+        private readonly bool _enDemo;
 
-        public PerfumeController(IPerfumeRepository perfumes, IImagenStorage imagenes)
+        public PerfumeController(IPerfumeRepository perfumes, IImagenStorage imagenes, IConfiguration configuracion)
         {
             _perfumes = perfumes;
             _imagenes = imagenes;
+            _enDemo = Demo.Activo(configuracion);
         }
 
         // ---- Públicos ----
@@ -45,6 +47,7 @@ namespace WS_EDU.Controllers
         [HttpPost]
         public async Task<IActionResult> CreatePerfume([FromBody] Respuesta datos)
         {
+            if (FotoEnDemo(datos.Foto)) return SinFotos();
             var nueva = await SubirSiHay(datos.Foto);
             datos.Perfume.RutaImagen = nueva ?? "";
             try
@@ -62,6 +65,7 @@ namespace WS_EDU.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdatePerfume([FromBody] Respuesta datos)
         {
+            if (FotoEnDemo(datos.Foto)) return SinFotos();
             var nueva = await SubirSiHay(datos.Foto);
             datos.Perfume.RutaImagen = nueva;
             bool existe;
@@ -81,7 +85,7 @@ namespace WS_EDU.Controllers
                 _imagenes.Borrar(nueva);
                 return NoExiste();
             }
-            _imagenes.Borrar(sobrante);
+            BorrarSobrante(sobrante);
             return Ok(new Aviso("Ok"));
         }
 
@@ -90,12 +94,24 @@ namespace WS_EDU.Controllers
         {
             var (mensaje, sobrante) = await _perfumes.DeletePerfume(id);
             if (mensaje == null) return NoExiste();
-            _imagenes.Borrar(sobrante);
+            BorrarSobrante(sobrante);
             return Ok(new Aviso(mensaje));
         }
 
         private async Task<string?> SubirSiHay(Foto? foto) =>
             string.IsNullOrEmpty(foto?.FileAsBase64) ? null : await _imagenes.Subir(foto);
+
+        // En la demostración cualquiera podría publicar imágenes en el dominio
+        private bool FotoEnDemo(Foto? foto) => _enDemo && !string.IsNullOrEmpty(foto?.FileAsBase64);
+
+        private IActionResult SinFotos() =>
+            StatusCode(StatusCodes.Status403Forbidden, new Aviso("En la demostración no se pueden subir fotos."));
+
+        // En la demostración no se borra ninguna foto: el reinicio devuelve el perfume, pero no el archivo
+        private void BorrarSobrante(string? ruta)
+        {
+            if (!_enDemo) _imagenes.Borrar(ruta);
+        }
 
         private IActionResult NoExiste() => NotFound(new Aviso("Perfume no encontrado"));
     }

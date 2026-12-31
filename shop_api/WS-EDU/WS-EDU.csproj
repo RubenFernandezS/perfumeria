@@ -12,6 +12,12 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
   </ItemGroup>
 
+  <!-- Catálogo de la demostración: va dentro del programa, sin depender de la carpeta de trabajo -->
+  <ItemGroup>
+    <Content Remove="Demo\catalogo.json" />
+    <EmbeddedResource Include="Demo\catalogo.json" LogicalName="catalogo.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\WS-EDU.Datas\WS-EDU.Data.csproj" />
   </ItemGroup>

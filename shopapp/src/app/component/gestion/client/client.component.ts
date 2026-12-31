@@ -3,9 +3,11 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Address } from 'src/app/model/address';
 import { Cliente } from 'src/app/model/cliente';
+import { Demo } from 'src/app/model/demo';
 import { ResponseClientBackend } from 'src/app/model/responseClientBackend';
 import { mensajeError } from 'src/app/services/api.interceptor';
 import { ClienteService } from 'src/app/services/cliente.service';
+import { DemoService } from 'src/app/services/demo.service';
 
 @Component({
   selector: 'app-client',
@@ -19,16 +21,19 @@ export class ClientComponent implements OnInit {
   public client?: Cliente = null;
 
   public clientForm;
+  public demo?: Demo | null;
 
   @ViewChild('btnClose') btnClose: ElementRef;
 
   constructor(
     private clientService: ClienteService,
     private snackBar: MatSnackBar,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private demoService: DemoService
   ) {}
 
   ngOnInit(): void {
+    this.demoService.demo.subscribe((demo) => (this.demo = demo));
     this.getClients();
     this.initFormBuilder();
   }

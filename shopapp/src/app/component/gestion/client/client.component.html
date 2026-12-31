@@ -16,6 +16,7 @@
             <h3><strong>Lista de Clientes</strong></h3>
           </div>
           <div class="card-body table-responsive">
+            <p class="alert alert-info" *ngIf="demo">En la demostración los clientes solo se pueden consultar.</p>
             <table class="table table-secondary table-striped">
               <thead class="thead-dark">
                 <tr>
@@ -31,7 +32,7 @@
                   <th>Cantón</th>
                   <th>Distrito</th>
                   <th>Detalles</th>
-                  <th class="text-end">Acciones</th>
+                  <th class="text-end" *ngIf="!demo">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -49,7 +50,7 @@
                   <td>{{ client.address?.distrito }}</td>
                   <td>{{ client.address?.detalles }}</td>
 
-                  <td class="text-end">
+                  <td class="text-end" *ngIf="!demo">
                     <button type="button" class="btn btn-sm " aria-label="Editar cliente" data-bs-toggle="modal" data-bs-target="#editClient" (click)="getClient(client)"><i class="fa-solid fa-pen-to-square"></i></button>
                     <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar cliente" (click)="deleteClient(client.idcliente)"><i class="fa-solid fa-trash"></i></button>
                   </td>

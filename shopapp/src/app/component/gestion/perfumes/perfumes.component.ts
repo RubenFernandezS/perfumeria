@@ -8,6 +8,8 @@ import { PerfumeService } from 'src/app/services/perfume.service';
 import { Foto } from 'src/app/model/foto';
 import { Respuesta } from 'src/app/model/respuesta';
 import { reducirImagen } from 'src/app/shared/reducir-imagen';
+import { Demo } from 'src/app/model/demo';
+import { DemoService } from 'src/app/services/demo.service';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -54,14 +56,17 @@ export class PerfumesComponent implements OnInit {
   @ViewChild(FormGroupDirective) formulario: FormGroupDirective;
 
   public perfumesForm;
+  public demo?: Demo | null;
 
   constructor(
     private perfumeService: PerfumeService,
     private snackBar: MatSnackBar,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private demoService: DemoService
   ) {}
 
   ngOnInit() {
+    this.demoService.demo.subscribe((demo) => (this.demo = demo));
     this.getPerfumes();
     this.initFormBuilder();
   }

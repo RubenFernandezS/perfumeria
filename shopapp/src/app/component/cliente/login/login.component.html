@@ -11,10 +11,25 @@
         <img class="user" src="assets/icon/Logo.png" alt="Logo" />
       </div>
       <h2 class="title">Bienvenido</h2>
-      <p class="subtitle">Inicia sesión para continuar</p>
+      <p class="subtitle">{{ demo ? 'Elija cómo entrar' : 'Inicie sesión para continuar' }}</p>
+    </div>
+
+    <div class="login-form" *ngIf="demo">
+      <!-- El fondo oscuro da contraste al texto sobre el degradado -->
+      <p class="bg-dark bg-opacity-25 rounded p-3 mb-0 text-center">
+        Demostración con datos inventados. Puede comprar o administrar la tienda:
+        todo se reinicia cada {{ demo.horasReinicio }} horas.
+      </p>
+      <button type="button" class="btn-submit" [disabled]="entrando" (click)="entrarDemo(demo.cliente)">
+        Entrar como cliente
+      </button>
+      <button type="button" class="btn-submit" [disabled]="entrando" (click)="entrarDemo(demo.admin)">
+        Entrar como administrador
+      </button>
     </div>
 
     <form
+      *ngIf="demo === null"
       #formLogin="ngForm"
       (ngSubmit)="login()"
       name="formLogin"

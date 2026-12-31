@@ -1,10 +1,12 @@
 #!/bin/bash
-# Instala o actualiza la perfumería en ferseg.cloud/perfumeria
+# Instala o actualiza la demostración de la perfumería en ferseg.cloud/perfumeria
 # Uso, como root y con los tres .tar.gz en la misma carpeta:  bash instalar.sh
 # Los .tar.gz se generan con empaquetar.sh. No toca las otras aplicaciones del servidor.
+# La API usa la base edu_demo, que vacía y vuelve a llenar al arrancar y cada 6 horas.
 set -euo pipefail
 cd "$(dirname "$0")"
 
+BASE=edu_demo
 ENV=/etc/perfumeria-api.env
 API=/opt/perfumeria-api            # fuera de /var/www: nginx no puede publicarla
 APP=/var/www/perfumeria
@@ -16,7 +18,7 @@ CONF=$(readlink -f /etc/nginx/sites-enabled/ferseg.conf)
 R=/root/respaldo-perfumeria/$(date +%Y%m%d-%H%M%S)
 
 [ "$(id -u)" = 0 ] || { echo "Ejecútelo como root"; exit 1; }
-for f in perfumeria-api.tar.gz perfumeria-app.tar.gz perfumeria-fotos.tar.gz nginx-perfumeria.py migracion.sql "$CONF" $APP/index.html; do
+for f in perfumeria-api.tar.gz perfumeria-app.tar.gz perfumeria-fotos.tar.gz nginx-perfumeria.py esquema.sql migracion.sql "$CONF" $APP/index.html; do
   [ -f "$f" ] || { echo "Falta $f"; exit 1; }
 done
 
@@ -40,9 +42,20 @@ systemctl daemon-reload
 systemctl stop $SERVICIO 2>/dev/null || true
 if ss -ltn | grep -q ':5001 '; then echo "El puerto 5001 sigue ocupado por otro programa"; exit 1; fi
 
-echo "3. Base de datos y claves"
-mysql edu < migracion.sql
-if [ ! -f $ENV ]; then
+echo "3. Base de la demostración y claves"
+# La base edu, con los datos anteriores, ya no se modifica
+mysql -e "CREATE DATABASE IF NOT EXISTS $BASE CHARACTER SET utf8mb4"
+tablas() { mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$BASE' ${1:-}"; }
+# esquema.sql BORRA las tablas antes de crearlas: solo se carga en una base de demostración vacía
+if [ "$(tablas "AND table_name = 'cliente'")" = 0 ]; then
+  [ "$(tablas)" = 0 ] || { echo "$BASE tiene tablas pero le falta cliente: revísela antes de seguir"; exit 1; }
+  mysql $BASE < esquema.sql
+fi
+mysql $BASE < migracion.sql
+
+# Sin .env, o con uno de una instalación anterior que apunta a edu: se rehace con otra contraseña
+if ! grep -qs "database=$BASE;" $ENV; then
+  if [ -f $ENV ]; then cp $ENV "$R/"; fi
   CLAVE=$(openssl rand -hex 24)
   mysql -e "CREATE USER IF NOT EXISTS 'perfumeria'@'localhost'"
   # La contraseña anterior deja de servir en todas las variantes del usuario
@@ -51,7 +64,7 @@ if [ ! -f $ENV ]; then
     mysql <<SQL
 ALTER USER 'perfumeria'@'$h' IDENTIFIED BY '$CLAVE';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'perfumeria'@'$h';
-GRANT SELECT, INSERT, UPDATE, DELETE ON edu.* TO 'perfumeria'@'$h';
+GRANT SELECT, INSERT, UPDATE, DELETE ON $BASE.* TO 'perfumeria'@'$h';
 SQL
   done
   (umask 077; cat > $ENV <<TXT
@@ -60,18 +73,18 @@ ASPNETCORE_URLS=http://127.0.0.1:5001
 DOTNET_gcServer=0
 Cookie__Ruta=/perfumeria-api
 DataProtection__Ruta=/var/lib/perfumeria-api
-ConnectionStrings__MySqlConnection="server=localhost;port=3306;database=edu;user=perfumeria;password=$CLAVE"
+ConnectionStrings__MySqlConnection="server=localhost;port=3306;database=$BASE;user=perfumeria;password=$CLAVE"
 TXT
   )
 fi
 
 echo "4. Fotos"
-# La API escribe por el grupo; nginx solo lee. El grupo se hereda a los archivos nuevos (2775)
-getent group perfumeria-fotos >/dev/null || groupadd --system perfumeria-fotos
+# En la demostración la API no sube ni borra fotos: la carpeta es de root y nginx solo la lee
 mkdir -p $FOTOS
-chown root:perfumeria-fotos $FOTOS; chmod 2775 $FOTOS
 # Solo entran las fotos iniciales que falten: las que ya existen no se pisan
 tar xzf perfumeria-fotos.tar.gz -C $FOTOS --skip-old-files --no-same-owner
+chown -R root:root $FOTOS
+chmod u=rwx,go=rx,g-s $FOTOS
 find $FOTOS -maxdepth 1 -type f -exec chmod 644 {} +
 
 echo "5. API"
@@ -82,16 +95,15 @@ if [ -d $API ]; then mv $API "$R/api"; fi
 mv $API.nueva $API
 cat > $UNIDAD <<'TXT'
 [Unit]
-Description=API de la perfumería
+Description=API de la perfumería (demostración)
 After=network.target mysql.service
 
 [Service]
 WorkingDirectory=/opt/perfumeria-api
 ExecStart=/opt/perfumeria-api/WS-EDU
 EnvironmentFile=/etc/perfumeria-api.env
-# Aquí y no en el .env: así una actualización también las recibe
-Environment=Fotos__Carpeta=/var/lib/perfumeria-fotos
-Environment=Fotos__Ruta=/perfumeria-fotos/
+# Aquí y no en el .env: así una actualización también lo recibe
+Environment=Demo__Activo=true
 Restart=always
 RestartSec=5
 # Usuario temporal sin privilegios, en lugar de root
@@ -99,10 +111,6 @@ DynamicUser=yes
 # /var/lib/perfumeria-api: llaves de las sesiones
 StateDirectory=perfumeria-api
 StateDirectoryMode=0700
-# Fotos subidas: el usuario temporal escribe por el grupo, y nginx puede leer lo que crea
-SupplementaryGroups=perfumeria-fotos
-ReadWritePaths=/var/lib/perfumeria-fotos
-UMask=0022
 ProtectHome=yes
 PrivateDevices=yes
 
@@ -111,20 +119,11 @@ WantedBy=multi-user.target
 TXT
 systemctl daemon-reload
 
-if [ "$(mysql -N edu -e "SELECT COUNT(*) FROM cliente WHERE rol = 'admin' AND contrasenia <> ''")" = 0 ]; then
-  echo "   Falta la cuenta administradora. Debe ser el correo de un cliente que ya exista."
-  read -rp "   Correo: " CORREO
-  read -rsp "   Contraseña nueva (8 caracteres o más; no se ve al escribir): " ADMIN; echo
-  (set -a; . $ENV; set +a; cd $API; printf '%s\n' "$ADMIN" | ./WS-EDU clave-admin "$CORREO") ||
-    echo "   Quedó sin administrador. Vuelva a ejecutar este script para intentarlo de nuevo."
-  unset ADMIN
-fi
-
 systemctl enable -q $SERVICIO
 systemctl start $SERVICIO
 LISTA=
 for i in $(seq 60); do
-  curl -fs http://127.0.0.1:5001/api/Perfume/Catalogo/Marcas >/dev/null && { LISTA=1; break; }
+  curl -fs http://127.0.0.1:5001/api/Demo | grep -q '"activo":true' && { LISTA=1; break; }
   sleep 1
 done
 if [ -z "$LISTA" ]; then
@@ -155,9 +154,10 @@ fi
 sleep 1
 
 echo "8. Comprobación"
-for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume /perfumeria-fotos/yara.webp; do
+for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume /perfumeria-api/api/Demo /perfumeria-fotos/yara.webp; do
   echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud$u) $u   (debe ser 200)"
 done
 echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud/perfumeria-api/api/Cliente) /perfumeria-api/api/Cliente   (debe ser 401)"
-echo "Listo. Respaldo: $R"
+echo "Listo. Es una demostración: los datos se reinician cada 6 horas. La base edu no se modificó."
+echo "Respaldo: $R"
 echo "El respaldo contiene las contraseñas viejas y datos de clientes: bórrelo cuando todo esté comprobado."

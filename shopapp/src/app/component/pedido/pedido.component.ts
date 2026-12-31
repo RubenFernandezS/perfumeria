@@ -16,6 +16,8 @@ import { Router } from '@angular/router';
 import { PedidoService } from 'src/app/services/pedido.service';
 import { PerfumeService } from 'src/app/services/perfume.service';
 import { ivaIncluidoEnCentimos } from 'src/app/shared/iva';
+import { Demo } from 'src/app/model/demo';
+import { DemoService } from 'src/app/services/demo.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -34,6 +36,7 @@ export class PedidoComponent implements OnInit, OnDestroy {
   public hayDesglose: boolean = true;
   public actualizando: boolean = false;
   public avisos: string[] = [];
+  public demo?: Demo | null;
 
   private catalogo: Subscription;
   private ultimoBorrado = 0;
@@ -47,10 +50,12 @@ export class PedidoComponent implements OnInit, OnDestroy {
     private clientServices: ClienteService,
     private pedidoServices: PedidoService,
     private perfumeServices: PerfumeService,
-    private route: Router
+    private route: Router,
+    private demoService: DemoService
   ) {}
 
   ngOnInit() {
+    this.demoService.demo.subscribe((demo) => (this.demo = demo));
     this.getDatos();
     this.calcularTotal();
     this.getClient();
