@@ -11,6 +11,9 @@
 *.userosscache
 *.sln.docstates
 
+# Perfiles de publicación: llevan rutas de la computadora
+*.pubxml
+
 # Archivos de caché
 *.cache
 project.lock.json
