@@ -2,7 +2,7 @@
     background-color: #828585;
 }
 
-.col-2 {
+.menu {
     background-color: #dfe2e2;
 }
 
@@ -17,10 +17,17 @@ button {
 button.active {
     background-color: rgb(124, 220, 146) !important;
     /* Color activo */
-    color: white;
+    color: #212529;
     border: none;
 }
 
 .button:hover {
     background-color: rgb(124, 220, 146);
+}
+
+/* En el celular los tres van en una fila: con menos relleno el texto cabe hasta en 320 px */
+@media (max-width: 767.98px) {
+    .menu button {
+        padding: 10px 4px;
+    }
 }

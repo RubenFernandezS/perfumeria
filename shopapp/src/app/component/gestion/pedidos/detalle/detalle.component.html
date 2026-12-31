@@ -19,9 +19,9 @@
     class="d-block justify-content-center p-3"
     (ngSubmit)="editPedido()"
   >
-    <div class="d-flex justify-content-between">
-      <div class="datepicker-container my-3 me-2">
-        <mat-form-field>
+    <div class="d-flex flex-column flex-md-row justify-content-between">
+      <div class="datepicker-container me-md-2">
+        <mat-form-field class="w-100">
           <mat-label>Fecha</mat-label>
           <input
             matInput
@@ -84,42 +84,44 @@
     </div>
   </form>
 
-  <table class="table table-secondary table-striped">
-    <thead class="thead-dark">
-      <tr>
-        <th>#Id</th>
-        <th>No.Factura</th>
-        <th>Id Perfume</th>
-        <th>Cantidad</th>
-        <th>Precio Unitario</th>
-        <th>Subtotal</th>
-        <th class="text-end">Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let concepto of pedido.lstConceptos; let i = index">
-        <td>{{ concepto.idConcepto }}</td>
-        <td>{{ pedido.idFactura }}</td>
-        <td>{{ concepto.idPerfume }}</td>
-        <td>{{ concepto.cantidad }}</td>
-        <td>{{ concepto.precioUnitario }}</td>
-        <td>{{ concepto.subtotal }}</td>
+  <div class="table-responsive">
+    <table class="table table-secondary table-striped">
+      <thead class="thead-dark">
+        <tr>
+          <th class="d-none d-md-table-cell">#Id</th>
+          <th class="d-none d-md-table-cell">No.Factura</th>
+          <th>Id Perfume</th>
+          <th>Cantidad</th>
+          <th>Precio Unitario</th>
+          <th>Subtotal</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let concepto of pedido.lstConceptos; let i = index">
+          <td class="d-none d-md-table-cell">{{ concepto.idConcepto }}</td>
+          <td class="d-none d-md-table-cell">{{ pedido.idFactura }}</td>
+          <td>{{ concepto.idPerfume }}</td>
+          <td>{{ concepto.cantidad }}</td>
+          <td>{{ concepto.precioUnitario }}</td>
+          <td>{{ concepto.subtotal }}</td>
 
-        <td class="text-end">
-          <button type="button" class="btn btn-sm " aria-label="Editar artículo" data-bs-toggle="modal" data-bs-target="#editConcepto" (click)="getConcepto(concepto)"><i class="fa-solid fa-pen-to-square"></i></button>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm " aria-label="Editar artículo" data-bs-toggle="modal" data-bs-target="#editConcepto" (click)="getConcepto(concepto)"><i class="fa-solid fa-pen-to-square"></i></button>
 
-          <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar artículo" (click)="deleteConcepto(concepto.idConcepto)"><i class="fa-solid fa-trash"></i></button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+            <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar artículo" (click)="deleteConcepto(concepto.idConcepto)"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <!--Modal de Editar Clientes-->
 <div class="modal fade" id="editConcepto">
   <div class="modal-dialog modal-sg">
     <div class="modal-content">
-      <div class="modal-header bg-info text-center text-white">
+      <div class="modal-header text-bg-info text-center">
         <h3>
           {{ concepto == null ? "" : "Editando a " + concepto.idConcepto }}
         </h3>

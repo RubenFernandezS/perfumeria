@@ -3,3 +3,11 @@
     color: rgb(77, 77, 77) !important;
  
 }
+
+/* Con menos relleno la tabla cabe sin deslizarla en celulares de 360 px */
+@media (max-width: 767.98px) {
+    th,
+    td {
+        padding-inline: 4px;
+    }
+}

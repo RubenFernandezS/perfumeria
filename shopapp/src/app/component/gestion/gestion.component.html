@@ -1,30 +1,24 @@
 <header id="main-header" class="py-1 pt-3 header text-white">
-    <div class="container mx-2 px-0">
-        <div class="row">
-            <div class="col-md-8">
-                <h1>
-                    <i class="fas fa-cog"></i> Control Perfumes
-                </h1>
-            </div>
-        </div>
-    </div>
+    <h1 class="px-2">
+        <i class="fas fa-cog"></i> Control Perfumes
+    </h1>
 </header>
 
 <div class="container-fluid">
     <div class="row">
-        <div class="col-2 d-block p-0">
-            <button class="btn text-start w-100" routerLink="/gestion/pedidos" routerLinkActive="active">
+        <div class="col-12 col-md-2 d-flex d-md-block p-0 menu">
+            <button class="btn text-center text-md-start w-100" routerLink="/gestion/pedidos" routerLinkActive="active">
                 <i class="fa-solid fa-shop me-2"></i>Pedidos
             </button>
-            <button class="btn text-start w-100" routerLink="/gestion/perfumes" routerLinkActive="active">
+            <button class="btn text-center text-md-start w-100" routerLink="/gestion/perfumes" routerLinkActive="active">
                 <i class="fa-solid fa-gear me-2"></i>Perfumes
             </button>            
-            <button class="btn text-start w-100" routerLink="/gestion/client" routerLinkActive="active">
+            <button class="btn text-center text-md-start w-100" routerLink="/gestion/client" routerLinkActive="active">
                 <i class="fa-solid fa-users me-2"></i>Clientes
             </button>
         </div>
 
-        <div class="col-10 p-0">
+        <div class="col-12 col-md-10 p-0">
             <!--<app-perfumes></app-perfumes>-->
             <router-outlet></router-outlet>
         </div>

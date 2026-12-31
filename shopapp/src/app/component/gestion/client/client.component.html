@@ -50,7 +50,7 @@
                   <td>{{ client.address?.distrito }}</td>
                   <td>{{ client.address?.detalles }}</td>
 
-                  <td class="text-end" *ngIf="!demo">
+                  <td class="text-end text-nowrap" *ngIf="!demo">
                     <button type="button" class="btn btn-sm " aria-label="Editar cliente" data-bs-toggle="modal" data-bs-target="#editClient" (click)="getClient(client)"><i class="fa-solid fa-pen-to-square"></i></button>
                     <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar cliente" (click)="deleteClient(client.idcliente)"><i class="fa-solid fa-trash"></i></button>
                   </td>
@@ -68,7 +68,7 @@
 <div class="modal fade" id="editClient">
   <div class="modal-dialog modal-sg">
     <div class="modal-content">
-      <div class="modal-header bg-info text-center text-white">
+      <div class="modal-header text-bg-info text-center">
         <h3>
           {{ client == null ? "Agregar Cliente" : "Editando a " + client.name }}
         </h3>

@@ -34,7 +34,7 @@
                                     <td>{{ pedido.fecha | date: 'dd/MM/y' }}</td>
                                     <td>{{ pedido.total | currency: 'CRC': '₡' }}</td>
                                     <td>{{ pedido.estado }}</td>                                    
-                                    <td class="text-end">
+                                    <td class="text-end text-nowrap">
                                         <button type="button" class="btn btn-sm " aria-label="Editar pedido" (click)="getPedido(pedido)"><i class="fa-solid fa-pen-to-square"></i></button>
                                         <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar pedido" (click)="deletePedido(pedido.idFactura)"><i class="fa-solid fa-trash"></i></button>
                                     </td>

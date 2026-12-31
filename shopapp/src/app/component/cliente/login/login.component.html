@@ -15,8 +15,7 @@
     </div>
 
     <div class="login-form" *ngIf="demo">
-      <!-- El fondo oscuro da contraste al texto sobre el degradado -->
-      <p class="bg-dark bg-opacity-25 rounded p-3 mb-0 text-center">
+      <p class="mb-0 text-center">
         Demostración con datos inventados. Puede comprar o administrar la tienda:
         todo se reinicia cada {{ demo.horasReinicio }} horas.
       </p>
@@ -45,7 +44,7 @@
             [(ngModel)]="email"
             required
             type="email"
-            placeholder="tucorreo@ejemplo.com"
+            placeholder="correo@ejemplo.com"
             [ngModelOptions]="{ standalone: true }"
             class="field-input"
           />

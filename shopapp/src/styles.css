@@ -1,6 +1,23 @@
+/* --verde-acento: solo adorno (bordes y líneas), no tiene contraste suficiente para texto.
+   --verde y --verde-oscuro: texto verde y fondos con letra blanca. */
+:root {
+  --verde-acento: #91c226;
+  --verde: #527510;
+  --verde-oscuro: #446110;
+  --bs-link-color: #0b5ed7;
+  --bs-link-color-rgb: 11, 94, 215;
+}
+
 html,
 body {
   height: 100%;
+}
+
+/* Rojo del campo con error, más oscuro que el del tema de Material */
+html {
+  --mdc-theme-error: #b3261e;
+  --mdc-filled-text-field-error-label-text-color: #b3261e;
+  --mdc-filled-text-field-error-focus-label-text-color: #b3261e;
 }
 
 body {
@@ -37,8 +54,8 @@ body {
 
 .mat-mdc-snack-bar-container.warning-snackbar {
   --mdc-snackbar-container-color: #f59e0b !important;
-  --mdc-snackbar-supporting-text-color: white !important;
-  --mat-snack-bar-button-color: white !important;
+  --mdc-snackbar-supporting-text-color: #1f2937 !important;
+  --mat-snack-bar-button-color: #1f2937 !important;
 }
 
 .mat-mdc-snack-bar-container.info-snackbar {

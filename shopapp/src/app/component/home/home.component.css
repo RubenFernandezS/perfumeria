@@ -18,7 +18,7 @@
   border-radius: 8px;
   background-color: #fff8e1;
   border: 1px solid #ffe082;
-  color: #b45309;
+  color: #92400e;
   animation: alerta 2s ease-in-out infinite alternate;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .carousel-caption {
-  background: linear-gradient(135deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3));
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.6));
   padding: 16px 24px;
   border-radius: 12px;
   backdrop-filter: blur(4px);
@@ -125,14 +125,14 @@
 .search-input:focus {
   outline: none;
   box-shadow: none !important;
-  border-color: #91c226 !important;
+  border-color: var(--verde) !important;
 }
 
 .ico-search {
   display: flex;
   align-items: center;
   padding: 0 14px;
-  background-color: #91c226;
+  background-color: var(--verde);
   border-radius: 0 8px 8px 0;
   color: #fff;
   font-size: 16px;
@@ -149,7 +149,7 @@
 }
 
 .btn-car {
-  background: linear-gradient(135deg, #91c226, #6d9719);
+  background: linear-gradient(135deg, var(--verde), var(--verde-oscuro));
   border: none;
   border-radius: 8px;
   color: #fff;
@@ -174,7 +174,7 @@
   right: -6px;
   width: 20px;
   height: 20px;
-  background-color: #e53935;
+  background-color: #d32f2f;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -270,7 +270,7 @@
 .perfume-precio {
   font-size: 15px;
   font-weight: 700;
-  color: #91c226;
+  color: var(--verde);
   margin: 0;
 }
 
@@ -307,7 +307,7 @@
 
 .btn-minus {
   background-color: #fee2e2;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .btn-minus:hover:not(:disabled) {
@@ -323,11 +323,11 @@
 
 .btn-plus {
   background-color: #ecfccb;
-  color: #65a30d;
+  color: var(--verde);
 }
 
 .btn-plus:hover {
-  background-color: #91c226;
+  background-color: var(--verde);
   color: #fff;
   transform: scale(1.08);
 }
@@ -336,8 +336,8 @@
   flex: 1;
   min-width: 0;
   border: none;
-  border-bottom: 2px solid #91c226;
-  border-top: 2px solid #91c226;
+  border-bottom: 2px solid var(--verde-acento);
+  border-top: 2px solid var(--verde-acento);
   text-align: center;
   font-size: 14px;
   font-weight: 600;
@@ -357,7 +357,7 @@
 
 .txtCantidad:focus {
   outline: none;
-  border-color: #6d9719;
+  border-color: var(--verde);
 }
 
 /* =========================================
@@ -365,7 +365,7 @@
    ========================================= */
 .btnCarrito {
   width: 100%;
-  background: linear-gradient(135deg, #91c226, #6d9719);
+  background: linear-gradient(135deg, var(--verde), var(--verde-oscuro));
   border: none;
   border-radius: 9px;
   color: #fff;
@@ -380,14 +380,12 @@
   letter-spacing: 0.3px;
   transition:
     transform 0.15s,
-    box-shadow 0.15s,
-    opacity 0.15s;
+    box-shadow 0.15s;
 }
 
 .btnCarrito:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 14px rgba(109, 151, 25, 0.35);
-  opacity: 0.93;
 }
 
 .btnCarrito i {
@@ -410,8 +408,8 @@ pagination-controls ::ng-deep .ngx-pagination li {
 }
 
 pagination-controls ::ng-deep .ngx-pagination .current {
-  background: #91c226;
-  border-color: #91c226;
+  background: var(--verde);
+  border-color: var(--verde);
   border-radius: 6px;
 }
 
@@ -431,7 +429,7 @@ pagination-controls ::ng-deep .ngx-pagination a:hover {
 }
 
 .modal-header-custom {
-  background: linear-gradient(135deg, #91c226, #6d9719);
+  background: linear-gradient(135deg, var(--verde), var(--verde-oscuro));
   padding: 18px 24px;
   display: flex;
   align-items: center;
@@ -447,7 +445,7 @@ pagination-controls ::ng-deep .ngx-pagination a:hover {
 }
 
 .btn-close-custom {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.2);
   border: none;
   color: #fff;
   width: 32px;
@@ -462,7 +460,7 @@ pagination-controls ::ng-deep .ngx-pagination a:hover {
 }
 
 .btn-close-custom:hover {
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .modal-body-custom {
@@ -506,7 +504,7 @@ pagination-controls ::ng-deep .ngx-pagination a:hover {
 .modal-precio {
   font-size: 20px;
   font-weight: 700;
-  color: #91c226;
+  color: var(--verde);
   margin: 0;
 }
 

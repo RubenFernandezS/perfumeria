@@ -9,6 +9,7 @@ import { Perfume } from 'src/app/model/perfume';
 import { mensajeError } from 'src/app/services/api.interceptor';
 import { ClienteService } from 'src/app/services/cliente.service';
 import { DemoService } from 'src/app/services/demo.service';
+import { sinTildes } from 'src/app/shared/sin-tildes';
 import { combineLatest, from, map, switchMap } from 'rxjs';
 
 @Component({
@@ -128,6 +129,8 @@ export class HomeComponent implements OnInit {
   // Aplica búsqueda por texto Y filtro de marca al mismo tiempo
   private aplicarFiltros() {
     this.page = 1;
+    // trim: los teclados de celular agregan un espacio al completar la palabra
+    const buscado = sinTildes(this.filterPerfumes.trim());
     this.lstFiltrada = this.lstPerfumes.filter((perfume) => {
       const coincideMarca =
         !this.marcaSeleccionada ||
@@ -135,11 +138,9 @@ export class HomeComponent implements OnInit {
         perfume.marca === this.marcaSeleccionada;
 
       const coincideBusqueda =
-        !this.filterPerfumes ||
-        perfume.nombre
-          .toLowerCase()
-          .includes(this.filterPerfumes.toLowerCase()) ||
-        perfume.marca.toLowerCase().includes(this.filterPerfumes.toLowerCase());
+        !buscado ||
+        sinTildes(perfume.nombre).includes(buscado) ||
+        sinTildes(perfume.marca).includes(buscado);
 
       return coincideMarca && coincideBusqueda;
     });

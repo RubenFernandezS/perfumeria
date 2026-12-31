@@ -14,11 +14,12 @@ FOTOS=/var/lib/perfumeria-fotos    # fuera de lo que se reemplaza: una actualiza
 SERVICIO=perfumeria-api
 UNIDAD=/etc/systemd/system/$SERVICIO.service
 LIMITE=/etc/nginx/conf.d/perfumeria-limite.conf
+CABECERAS=/etc/nginx/snippets/perfumeria-cabeceras.conf
 CONF=$(readlink -f /etc/nginx/sites-enabled/ferseg.conf)
 R=/root/respaldo-perfumeria/$(date +%Y%m%d-%H%M%S)
 
 [ "$(id -u)" = 0 ] || { echo "Ejecútelo como root"; exit 1; }
-for f in perfumeria-api.tar.gz perfumeria-app.tar.gz perfumeria-fotos.tar.gz nginx-perfumeria.py esquema.sql migracion.sql "$CONF" $APP/index.html; do
+for f in perfumeria-api.tar.gz perfumeria-app.tar.gz perfumeria-fotos.tar.gz nginx-perfumeria.py perfumeria-cabeceras.conf esquema.sql migracion.sql "$CONF" $APP/index.html; do
   [ -f "$f" ] || { echo "Falta $f"; exit 1; }
 done
 
@@ -26,6 +27,7 @@ echo "1. Respaldo en $R"
 mkdir -p "$R"; chmod 700 /root/respaldo-perfumeria "$R"
 cp "$CONF" "$R/ferseg.conf"
 if [ -f $LIMITE ]; then cp $LIMITE "$R/"; fi
+if [ -f $CABECERAS ]; then cp $CABECERAS "$R/"; fi
 mysqldump --single-transaction edu > "$R/edu.sql"
 # La configuración de nginx se prueba primero en una copia: si no es la esperada, no se toca nada
 cp "$CONF" "$R/prueba.conf"; python3 nginx-perfumeria.py "$R/prueba.conf"; rm "$R/prueba.conf"
@@ -142,12 +144,23 @@ mv $APP "$R/app"   # incluye la API vieja, que estaba dentro
 mv $APP.nueva $APP
 
 echo "7. nginx"
-echo 'limit_req_zone $binary_remote_addr zone=perfumeria:10m rate=10r/s;' > $LIMITE
+# Los archivos con huella en el nombre nunca cambian; el index y lo demás se revalida,
+# así una versión nueva se ve de inmediato
+cat > $LIMITE <<'TXT'
+limit_req_zone $binary_remote_addr zone=perfumeria:10m rate=10r/s;
+map $uri $perfumeria_cache {
+    default "no-cache";
+    "~^/perfumeria/[^/]+\.[0-9a-f]{16}\.(js|css)$" "public, max-age=31536000, immutable";
+}
+TXT
+mkdir -p /etc/nginx/snippets
+cp perfumeria-cabeceras.conf $CABECERAS
 if python3 nginx-perfumeria.py "$CONF" && nginx -t; then
   systemctl reload nginx
 else
   cp "$R/ferseg.conf" "$CONF"
   if [ -f "$R/perfumeria-limite.conf" ]; then cp "$R/perfumeria-limite.conf" $LIMITE; else rm -f $LIMITE; fi
+  if [ -f "$R/perfumeria-cabeceras.conf" ]; then cp "$R/perfumeria-cabeceras.conf" $CABECERAS; else rm -f $CABECERAS; fi
   echo "nginx rechazó el cambio: se dejó la configuración anterior"
   exit 1
 fi
@@ -158,6 +171,7 @@ for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume /perfumeria-api/api/De
   echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud$u) $u   (debe ser 200)"
 done
 echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud/perfumeria-api/api/Cliente) /perfumeria-api/api/Cliente   (debe ser 401)"
+if curl -s -m 15 -o /dev/null -D - https://ferseg.cloud/perfumeria/ | grep -i '^content-security-policy:' > /dev/null; then echo "   presente: cabecera content-security-policy en /perfumeria/"; else echo "   falta: cabecera content-security-policy en /perfumeria/"; fi
 echo "Listo. Es una demostración: los datos se reinician cada 6 horas. La base edu no se modificó."
 echo "Respaldo: $R"
 echo "El respaldo contiene las contraseñas viejas y datos de clientes: bórrelo cuando todo esté comprobado."
