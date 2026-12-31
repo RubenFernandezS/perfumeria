@@ -28,7 +28,6 @@ mkdir -p "$R"; chmod 700 /root/respaldo-perfumeria "$R"
 cp "$CONF" "$R/ferseg.conf"
 if [ -f $LIMITE ]; then cp $LIMITE "$R/"; fi
 if [ -f $CABECERAS ]; then cp $CABECERAS "$R/"; fi
-mysqldump --single-transaction edu > "$R/edu.sql"
 # La configuración de nginx se prueba primero en una copia: si no es la esperada, no se toca nada
 cp "$CONF" "$R/prueba.conf"; python3 nginx-perfumeria.py "$R/prueba.conf"; rm "$R/prueba.conf"
 
@@ -45,7 +44,7 @@ systemctl stop $SERVICIO 2>/dev/null || true
 if ss -ltn | grep -q ':5001 '; then echo "El puerto 5001 sigue ocupado por otro programa"; exit 1; fi
 
 echo "3. Base de la demostración y claves"
-# La base edu, con los datos anteriores, ya no se modifica
+# No hace falta respaldarla: la API la vacía y la vuelve a llenar
 mysql -e "CREATE DATABASE IF NOT EXISTS $BASE CHARACTER SET utf8mb4"
 tablas() { mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$BASE' ${1:-}"; }
 # esquema.sql BORRA las tablas antes de crearlas: solo se carga en una base de demostración vacía
@@ -172,6 +171,6 @@ for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume /perfumeria-api/api/De
 done
 echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud/perfumeria-api/api/Cliente) /perfumeria-api/api/Cliente   (debe ser 401)"
 if curl -s -m 15 -o /dev/null -D - https://ferseg.cloud/perfumeria/ | grep -i '^content-security-policy:' > /dev/null; then echo "   presente: cabecera content-security-policy en /perfumeria/"; else echo "   falta: cabecera content-security-policy en /perfumeria/"; fi
-echo "Listo. Es una demostración: los datos se reinician cada 6 horas. La base edu no se modificó."
-echo "Respaldo: $R"
-echo "El respaldo contiene las contraseñas viejas y datos de clientes: bórrelo cuando todo esté comprobado."
+echo "Listo. Es una demostración: los datos se reinician cada 6 horas."
+echo "Versión anterior, por si hay que volver: $R"
+echo "Bórrela cuando todo esté comprobado."
