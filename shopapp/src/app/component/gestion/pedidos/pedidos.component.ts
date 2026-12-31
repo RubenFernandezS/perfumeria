@@ -1,79 +1,95 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { Component } from '@angular/core';
 import { Pedido } from 'src/app/model/pedido';
-import { mensajeError } from 'src/app/services/api.interceptor';
+import { Perfume } from 'src/app/model/perfume';
 import { PedidoService } from 'src/app/services/pedido.service';
+import { fechaCorta, soloFecha } from 'src/app/shared/fecha';
+import { GestionDatosService } from '../gestion-datos.service';
 
 @Component({
   selector: 'app-pedidos',
   templateUrl: './pedidos.component.html',
   styleUrls: ['./pedidos.component.css'],
 })
-export class PedidosComponent implements OnInit {
-  public loading: boolean = false;
-  public lstPedidos: Pedido[] = [];
-  public pedido?: Pedido = null;
+export class PedidosComponent {
+  public readonly opciones = [
+    { texto: 'Por enviar', estado: 'Pendiente' },
+    { texto: 'Enviados', estado: 'Enviado' },
+    { texto: 'Todos', estado: '' },
+  ];
+  /** Cuadros que caben en una fila; el resto se dice con un número. */
+  public readonly maximo = 6;
+  public filtro = 'Pendiente';
+  public guardando = false;
 
-  public pedidoForm;
+  constructor(public datos: GestionDatosService, private pedidoService: PedidoService) {}
 
-  @ViewChild('btnClose') btnClose: ElementRef;
-
-  constructor(
-    private pedidoService: PedidoService,
-    private snackBar: MatSnackBar,
-    private formBuilder: FormBuilder,
-    private router: Router,
-  ) {}
-
-  ngOnInit(): void {
-    this.getPedidos();
-    this.initFormBuilder();
+  get visibles(): Pedido[] {
+    return this.datos.pedidos?.filter((p) => !this.filtro || p.estado === this.filtro) ?? [];
   }
 
-  initFormBuilder() {
-    this.pedidoForm = this.formBuilder.group({
-      fecha: [this.pedido?.fecha, [Validators.required]],
-      total: [this.pedido?.total, [Validators.required]],
-      estado: [this.pedido?.estado, [Validators.required]],
+  get titulo(): string {
+    if (!this.datos.pedidos) return 'Cargando los pedidos…';
+    const n = this.visibles.length;
+    const pedidos = n === 1 ? 'pedido' : 'pedidos';
+    if (this.filtro === 'Pendiente') return n ? `${n} ${pedidos} por enviar` : 'No hay pedidos por enviar';
+    return this.filtro ? `${n} ${pedidos} ${n === 1 ? 'enviado' : 'enviados'}` : `${n} ${pedidos}`;
+  }
+
+  cuantos(estado: string): number {
+    return this.datos.pedidos.filter((p) => !estado || p.estado === estado).length;
+  }
+
+  elegir(estado: string) {
+    this.filtro = estado;
+    this.datos.aviso = null;
+  }
+
+  porId(_: number, pedido: Pedido) {
+    return pedido.idFactura;
+  }
+
+  fecha = (pedido: Pedido) => fechaCorta(pedido.fecha);
+
+  unidades(pedido: Pedido): number {
+    return pedido.lstConceptos.reduce((suma, c) => suma + c.cantidad, 0);
+  }
+
+  frascos(pedido: Pedido): Perfume[] {
+    const todos: Perfume[] = [];
+    for (const concepto of pedido.lstConceptos) {
+      for (let i = 0; i < concepto.cantidad && todos.length < this.maximo; i++) todos.push(this.datos.perfume(concepto.idPerfume));
+    }
+    return todos;
+  }
+
+  contenido(pedido: Pedido): string {
+    return pedido.lstConceptos
+      .map((c) => `${c.cantidad} de ${this.datos.perfume(c.idPerfume)?.nombre ?? 'perfume ' + c.idPerfume}`)
+      .join(', ');
+  }
+
+  enviar(pedido: Pedido) {
+    this.cambiarEstado(pedido, 'Enviado', () => {
+      this.datos.aviso = {
+        texto: `El pedido ${pedido.idFactura} quedó como enviado.`,
+        deshacer: () => this.cambiarEstado(pedido, 'Pendiente', () => (this.datos.aviso = null)),
+      };
     });
   }
 
-  getPedidos() {
-    this.loading = true;
-    this.pedidoService.getAllPedidos().subscribe({
-      next: (pedidos) => {
-        this.loading = false;
-        this.lstPedidos = pedidos;
+  private cambiarEstado(pedido: Pedido, estado: string, alTerminar: () => void) {
+    this.guardando = true;
+    const fecha = soloFecha(pedido.fecha);
+    this.pedidoService.updatePedidos({ idFactura: pedido.idFactura, fecha, estado }).subscribe({
+      next: () => {
+        this.guardando = false;
+        pedido.estado = estado;
+        alTerminar();
       },
       error: (error) => {
-        this.loading = false;
-        this.showMessage(mensajeError(error));
+        this.guardando = false;
+        this.datos.error(error);
       },
-    });
-  }
-
-  getPedido(pedido: Pedido) {
-    this.pedidoService.setPedido(pedido);
-    this.pedido = pedido;
-    this.router.navigate(['gestion/detalle']);
-  }
-
-  deletePedido(idPedido: number) {
-    if (!confirm(`¿Eliminar el pedido ${idPedido}? Si no se ha enviado, sus artículos vuelven a las existencias.`)) return;
-    this.pedidoService.deletePedidos(idPedido).subscribe({
-      next: () => {
-        this.showMessage('Pedido Eliminado con Éxito');
-        this.getPedidos();
-      },
-      error: (error) => this.showMessage(mensajeError(error)),
-    });
-  }
-
-  private showMessage(message: string) {
-    this.snackBar.open(message, '', {
-      duration: 4500,
     });
   }
 }

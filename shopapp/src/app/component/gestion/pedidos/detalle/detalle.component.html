@@ -1,192 +1,57 @@
-<div class="container" *ngIf="pedido">
-  <div class="text-center mt-2">
-    <h1 class="title">
-      <strong>
-        {{
-          pedido == null
-            ? ""
-            : "Editando Pedido: " +
-              pedido.idFactura +
-              " del Cliente: " +
-              pedido.idCliente
-        }}
-      </strong>
-    </h1>
-  </div>
-
-  <form
-    [formGroup]="pedidoForm"
-    class="d-block justify-content-center p-3"
-    (ngSubmit)="editPedido()"
-  >
-    <div class="d-flex flex-column flex-md-row justify-content-between">
-      <div class="datepicker-container me-md-2">
-        <mat-form-field class="w-100">
-          <mat-label>Fecha</mat-label>
-          <input
-            matInput
-            formControlName="fecha"
-            type="text"
-            [matDatepicker]="calendar"
-          />
-
-          <mat-hint>DD/MM/AAAA</mat-hint>
-
-          <mat-datepicker-toggle matIconSuffix [for]="calendar">
-            <mat-icon>calendar_today</mat-icon>
-          </mat-datepicker-toggle>
-
-          <mat-datepicker #calendar></mat-datepicker>
-
-          <mat-error *ngIf="pedidoForm.get('fecha').hasError('matDatepickerParse')">
-            Fecha no válida
-          </mat-error>
-          <mat-error *ngIf="!pedidoForm.get('fecha').hasError('matDatepickerParse')">
-            La fecha es requerida
-          </mat-error>
-        </mat-form-field>
+<main class="articulos" *ngIf="pedido">
+  <div>
+    <div class="cabecera">
+      <div>
+        <a class="enlace" routerLink="/gestion/pedidos"><span aria-hidden="true">←</span> Volver a los pedidos</a>
+        <h1>Pedido {{ pedido.idFactura }}</h1>
+        <p>{{ pedido.nombreCliente || pedido.idCliente }}</p>
+        <p class="nota" *ngIf="enviado">
+          Ya se envió, así que los artículos no se pueden cambiar. Si fue un error, guárdelo antes como pendiente.
+        </p>
       </div>
-
-      <mat-form-field class="input">
-        <mat-label>Estado</mat-label>
-        <mat-select (selectionChange)="getEstado($event)" [value]="estado">
-          <mat-option *ngFor="let estado of estados" [value]="estado.nombre">
-            {{ estado.nombre }}
-          </mat-option>
-        </mat-select>
-        <div class="error">
-          <span *ngIf="estado == ''"> Estado es requerido </span>
+    </div>
+    <article class="articulo" *ngFor="let linea of quedan" [style.background]="datos.perfume(linea.concepto.idPerfume)?.color">
+      <img [appFoto]="datos.perfume(linea.concepto.idPerfume)?.rutaImagen" alt="" />
+      <div>
+        <div class="titulo">
+          <div>
+            <h2>{{ nombre(linea) }}</h2>
+            {{ datos.perfume(linea.concepto.idPerfume)?.marca }}
+          </div>
+          <button type="button" class="enlace" *ngIf="!enviado" [attr.aria-label]="'Quitar ' + nombre(linea) + ' del pedido'" (click)="linea.quitado = true">Quitar</button>
         </div>
-      </mat-form-field>
-
-      <mat-form-field class="input">
-        <mat-label>Total</mat-label>
-        <input type="number" [value]="pedido.total" readonly matInput />
-        <mat-hint>IVA incluido: {{ pedido.ivaIncluido | currency: "CRC" : "₡" }}</mat-hint>
-      </mat-form-field>
-    </div>
-
-    <div class="d-flex justify-content-center">
-      <button
-        type="button"
-        class="btn btn-danger me-2"
-        routerLink="/gestion/pedidos"
-      >
-        Cancelar
-      </button>
-      <button
-        type="submit"
-        class="btn btn-primary ms-2"
-        [disabled]="pedidoForm.invalid"
-      >
-        Guardar
-      </button>
-    </div>
-  </form>
-
-  <div class="table-responsive">
-    <table class="table table-secondary table-striped">
-      <thead class="thead-dark">
-        <tr>
-          <th class="d-none d-md-table-cell">#Id</th>
-          <th class="d-none d-md-table-cell">No.Factura</th>
-          <th>Id Perfume</th>
-          <th>Cantidad</th>
-          <th>Precio Unitario</th>
-          <th>Subtotal</th>
-          <th class="text-end">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let concepto of pedido.lstConceptos; let i = index">
-          <td class="d-none d-md-table-cell">{{ concepto.idConcepto }}</td>
-          <td class="d-none d-md-table-cell">{{ pedido.idFactura }}</td>
-          <td>{{ concepto.idPerfume }}</td>
-          <td>{{ concepto.cantidad }}</td>
-          <td>{{ concepto.precioUnitario }}</td>
-          <td>{{ concepto.subtotal }}</td>
-
-          <td class="text-end text-nowrap">
-            <button type="button" class="btn btn-sm " aria-label="Editar artículo" data-bs-toggle="modal" data-bs-target="#editConcepto" (click)="getConcepto(concepto)"><i class="fa-solid fa-pen-to-square"></i></button>
-
-            <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar artículo" (click)="deleteConcepto(concepto.idConcepto)"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<!--Modal de Editar Clientes-->
-<div class="modal fade" id="editConcepto">
-  <div class="modal-dialog modal-sg">
-    <div class="modal-content">
-      <div class="modal-header text-bg-info text-center">
-        <h3>
-          {{ concepto == null ? "" : "Editando a " + concepto.idConcepto }}
-        </h3>
-        <button
-          class="btn-close"
-          aria-label="Cerrar"
-          data-bs-dismiss="modal"
-          #btnClose
-          (click)="cerrarModal()"
-        ></button>
+        <div class="controles">
+          <ng-container *ngIf="!enviado; else fijo">
+            <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + nombre(linea)">
+              <button type="button" aria-label="Quitar uno" [disabled]="linea.cantidad <= 1" (click)="linea.cantidad = linea.cantidad - 1">−</button>
+              <span aria-live="polite">{{ linea.cantidad }}</span>
+              <button type="button" aria-label="Agregar uno" [disabled]="linea.cantidad >= 1000" (click)="linea.cantidad = linea.cantidad + 1">+</button>
+            </div>
+            <label class="precio">Precio <input class="caja" type="number" min="0" max="999999" step="any" [(ngModel)]="linea.precio" /></label>
+          </ng-container>
+          <ng-template #fijo>{{ linea.cantidad }} a {{ linea.precio | precio }}</ng-template>
+          <strong>{{ linea.cantidad * linea.precio | precio }}</strong>
+        </div>
       </div>
-
-      <form
-        [formGroup]="conceptoForm"
-        class="d-block justify-content-center p-3"
-        (ngSubmit)="editConcepto()"
-      >
-        <mat-form-field class="input w-100">
-          <mat-label>Cantidad</mat-label>
-          <input type="text" formControlName="cantidad" matInput />
-          <div class="error">
-            <span
-              *ngIf="
-                conceptoForm.get('cantidad')?.hasError('required') &&
-                conceptoForm.get('cantidad')?.touched
-              "
-            >
-              Campo Obligatorio
-            </span>
-          </div>
-        </mat-form-field>
-
-        <mat-form-field class="input w-100">
-          <mat-label>Precio Unitario</mat-label>
-          <input type="text" formControlName="precioUnitario" matInput />
-          <div class="error">
-            <span
-              *ngIf="
-                conceptoForm.get('precioUnitario')?.hasError('required') &&
-                conceptoForm.get('precioUnitario')?.touched
-              "
-            >
-              Campo Obligatorio
-            </span>
-          </div>
-        </mat-form-field>
-
-        <div class="modal-footer d-flex justify-content-center">
-          <button
-            type="button"
-            class="btn btn-danger me-2"
-            data-bs-dismiss="modal"
-            (click)="cerrarModal()"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            class="btn btn-primary ms-2"
-            [disabled]="conceptoForm.invalid"
-          >
-            Guardar
-          </button>
-        </div>
-      </form>
-    </div>
+    </article>
+    <p class="vacio" *ngIf="!quedan.length">El pedido quedó sin artículos. Elimínelo o salga sin guardar.</p>
   </div>
-</div>
+
+  <div class="resumen">
+    <label class="campo">
+      Estado
+      <select class="caja" [(ngModel)]="estado">
+        <option>Pendiente</option>
+        <option>Enviado</option>
+      </select>
+    </label>
+    <label class="campo">Fecha <input class="caja" type="date" [(ngModel)]="fecha" /></label>
+    <div>
+      <p class="suma"><span>Subtotal sin IVA</span><span>{{ total - iva | precio }}</span></p>
+      <p class="suma"><span>IVA incluido</span><span>{{ iva | precio }}</span></p>
+      <p class="suma total"><span>Total</span><span>{{ total | precio }}</span></p>
+    </div>
+    <button type="button" class="pildora llena grande" [disabled]="guardando || !valido" (click)="guardar()">Guardar cambios</button>
+    <button type="button" class="enlace eliminar" [disabled]="guardando" (click)="eliminar()">Eliminar el pedido</button>
+  </div>
+</main>

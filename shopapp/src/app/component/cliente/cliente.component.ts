@@ -8,6 +8,7 @@ import { Demo } from 'src/app/model/demo';
 import { mensajeError } from 'src/app/services/api.interceptor';
 import { ClienteService } from 'src/app/services/cliente.service';
 import { DemoService } from 'src/app/services/demo.service';
+import { CAMPOS_CLIENTE, CAMPOS_DIRECCION } from 'src/app/shared/campos-cliente';
 
 @Component({
   selector: 'app-cliente',
@@ -15,6 +16,12 @@ import { DemoService } from 'src/app/services/demo.service';
   styleUrls: ['./cliente.component.css'],
 })
 export class ClienteComponent implements OnInit {
+  public campos = [
+    { nombre: 'idcliente', etiqueta: 'Cédula, solo números', tipo: 'number', auto: 'off' },
+    ...CAMPOS_CLIENTE,
+    { nombre: 'contrasenia', etiqueta: 'Contraseña', tipo: 'password', auto: 'new-password' },
+  ];
+  public camposDireccion = CAMPOS_DIRECCION;
   public loading: boolean = false;
   public client?: Cliente = null;
   public address?: Address = null;

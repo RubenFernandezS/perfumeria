@@ -1,23 +1,34 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
+import { Demo } from 'src/app/model/demo';
 import { Sesion } from 'src/app/model/sesion';
+import { CarritoComprasService } from 'src/app/services/carrito-compras.service';
 import { ClienteService } from 'src/app/services/cliente.service';
+import { DemoService } from 'src/app/services/demo.service';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent {
+  @Input() enGestion = false;
+
   public client: Sesion;
+  public demo: Demo | null = null;
+  // Hasta saber si hay sesión no se ofrece entrar, para que el enlace no aparezca y se quite enseguida
+  public sesionLista = false;
 
-  constructor(private clientService: ClienteService, private router: Router) {
-    this.clientService.client.subscribe((res) => {
-      this.client = res;
-    });
+  constructor(
+    public carrito: CarritoComprasService,
+    private clientService: ClienteService,
+    private router: Router,
+    demoService: DemoService,
+  ) {
+    clientService.client.subscribe((sesion) => (this.client = sesion));
+    clientService.sesionLista.then(() => (this.sesionLista = true));
+    demoService.demo.subscribe((demo) => (this.demo = demo));
   }
-
-  ngOnInit(): void {}
 
   logout() {
     this.clientService.logout();

@@ -1,147 +1,134 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, concat, last } from 'rxjs';
 import { Concepto } from 'src/app/model/concepto';
-import { Estado } from 'src/app/model/estado';
 import { Pedido } from 'src/app/model/pedido';
-import { mensajeError } from 'src/app/services/api.interceptor';
 import { PedidoService } from 'src/app/services/pedido.service';
-import { fechaParaApi } from 'src/app/shared/fecha-adapter';
+import { soloFecha } from 'src/app/shared/fecha';
+import { ivaIncluidoEnCentimos } from 'src/app/shared/iva';
+import { GestionDatosService } from '../../gestion-datos.service';
+
+/** Un artículo con los cambios que aún no se guardan. */
+interface Linea {
+  concepto: Concepto;
+  cantidad: number;
+  precio: number;
+  quitado: boolean;
+}
 
 @Component({
   selector: 'app-detalle',
   templateUrl: './detalle.component.html',
-  styleUrls: ['./detalle.component.css']
+  styleUrls: ['./detalle.component.css'],
 })
 export class DetalleComponent implements OnInit {
+  public pedido: Pedido = null;
+  public lineas: Linea[] = [];
+  public estado = '';
+  public fecha = '';
+  public guardando = false;
 
-  public pedido?: Pedido = null;
-  public estado: string = "";
+  constructor(
+    public datos: GestionDatosService,
+    private pedidoService: PedidoService,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {}
 
-  public concepto: Concepto = null;
-
-  public pedidoForm;
-
-  public conceptoForm;
-
-  estados: Estado[] = [
-    { id: 1, nombre: "Pendiente" },
-    { id: 2, nombre: "Enviado" },
-  ];
-
-
-  @ViewChild("btnClose") btnClose : ElementRef;
-
-  constructor(private pedidoService: PedidoService,
-              private snackBar: MatSnackBar,
-              private formBuilder: FormBuilder,
-              private router: Router,
-              private fechas: DateAdapter<Date>)
-              {}
-
-  ngOnInit(): void {
-    this.pedido = this.getPedido;
-    // Al recargar la página ya no se sabe cuál pedido era
-    if (this.pedido == null) {
-      this.router.navigate(['/gestion/pedidos']);
-      return;
-    }
-    this.estado = this.pedido.estado;
-    this.initFormPedido();
-    this.initFormConcepto();
+  ngOnInit() {
+    this.cargar(Number(this.route.snapshot.paramMap.get('id')));
   }
 
-  initFormPedido (){
-    this.pedidoForm = this.formBuilder.group({
-      fecha: [this.pedido?.fecha, [Validators.required]]
-    })
-  }
-
-  initFormConcepto(){
-    this.conceptoForm = this.formBuilder.group({
-      cantidad: [this.concepto?.cantidad, [Validators.required, Validators.min(1), Validators.max(1000), Validators.pattern(/^\d+$/)]],
-      precioUnitario: [this.concepto?.precioUnitario, [Validators.required, Validators.min(0)]]
-    });
-  }
-
-  get getPedido(){
-    return this.pedidoService.getPedido;
-  }
-
-  //Obtiene el estado selecionado 
-  getEstado(event: any) {
-    this.estado = event.value;
-  }
-
-  editPedido() {
-    if (this.pedidoForm.invalid) return;
-    // Si no se tocó, el control conserva el texto que mandó la API
-    const fecha = this.fechas.deserialize(this.pedidoForm.get('fecha').value);
-    this.pedidoService.updatePedidos({
-      idFactura: this.pedido.idFactura,
-      fecha: fechaParaApi(fecha),
-      estado: this.estado,
-    }).subscribe({
-      next: () => {
-        this.showMessage("Pedido Editado!");
+  private cargar(id: number) {
+    this.pedidoService.getPedidoEspecifico(id).subscribe({
+      next: (pedido) => {
+        this.guardando = false;
+        this.pedido = pedido;
+        this.estado = pedido.estado;
+        this.fecha = soloFecha(pedido.fecha);
+        this.lineas = pedido.lstConceptos.map((concepto) => ({
+          concepto,
+          cantidad: concepto.cantidad,
+          precio: concepto.precioUnitario,
+          quitado: false,
+        }));
+      },
+      error: (error) => {
+        this.datos.error(error);
         this.router.navigate(['/gestion/pedidos']);
       },
-      error: (error) => this.showMessage(mensajeError(error)),
     });
   }
 
-  editConcepto(){
-    const concepto: Concepto = {
-      ...this.concepto,
-      cantidad: Number(this.conceptoForm.get('cantidad').value),
-      precioUnitario: Number(this.conceptoForm.get('precioUnitario').value),
-    };
+  get enviado(): boolean {
+    return this.pedido.estado === 'Enviado';
+  }
 
-    this.pedidoService.updateConcepto(concepto).subscribe({
-      next: () => {
-        this.showMessage("Concepto Editado");
-        this.recargar();
-        this.cerrarModal();
+  get quedan(): Linea[] {
+    return this.lineas.filter((l) => !l.quitado);
+  }
+
+  get total(): number {
+    return this.quedan.reduce((suma, l) => suma + Math.round(l.cantidad * l.precio * 100), 0) / 100;
+  }
+
+  /** En colones enteros; el subtotal se saca restando, para que siempre sumen el total. */
+  get iva(): number {
+    const centimos = this.quedan.reduce(
+      (suma, l) => suma + ivaIncluidoEnCentimos(Math.round(l.cantidad * l.precio * 100), l.concepto.iva),
+      0,
+    );
+    return Math.round(centimos / 100);
+  }
+
+  get valido(): boolean {
+    return !!this.fecha && this.quedan.length > 0 && this.quedan.every((l) => l.precio !== null && l.precio >= 0 && l.precio < 1000000);
+  }
+
+  nombre(linea: Linea): string {
+    return this.datos.perfume(linea.concepto.idPerfume)?.nombre ?? `Perfume ${linea.concepto.idPerfume}`;
+  }
+
+  guardar() {
+    this.guardando = true;
+    const { idFactura } = this.pedido;
+    const cambios: Observable<unknown>[] = this.lineas
+      .filter((l) => l.quitado || l.cantidad !== l.concepto.cantidad || l.precio !== l.concepto.precioUnitario)
+      .map((l) =>
+        l.quitado
+          ? this.pedidoService.deleteConcepto(l.concepto.idConcepto)
+          : this.pedidoService.updateConcepto({ ...l.concepto, cantidad: l.cantidad, precioUnitario: l.precio }),
+      );
+    // El estado va de último: con el pedido enviado, el servidor ya no deja tocar los artículos
+    concat(...cambios, this.pedidoService.updatePedidos({ idFactura, fecha: this.fecha, estado: this.estado }))
+      .pipe(last())
+      .subscribe({
+        next: () => this.salir(`Se guardó el pedido ${idFactura}.`),
+        error: (error) => {
+          this.datos.error(error);
+          // Pudo guardarse una parte: se muestra lo que quedó en el servidor
+          this.cargar(idFactura);
+        },
+      });
+  }
+
+  eliminar() {
+    const { idFactura } = this.pedido;
+    if (!confirm(`¿Eliminar el pedido ${idFactura}? Si no se ha enviado, sus artículos vuelven a las existencias.`)) return;
+    this.guardando = true;
+    this.pedidoService.deletePedidos(idFactura).subscribe({
+      next: () => this.salir(`Se eliminó el pedido ${idFactura}.`),
+      error: (error) => {
+        this.guardando = false;
+        this.datos.error(error);
       },
-      error: (error) => this.showMessage(mensajeError(error)),
     });
   }
 
-  private recargar() {
-    this.pedidoService.getPedidoEspecifico(this.pedido.idFactura).subscribe({
-      next: (pedido) => this.pedido = pedido,
-      error: (error) => this.showMessage(mensajeError(error)),
-    });
-  }
-
-  getConcepto(concepto: Concepto){
-    this.concepto = concepto;
-    this.initFormConcepto();
-  }
-
-  deleteConcepto(id: number){
-    if (!confirm('¿Eliminar este artículo del pedido?')) return;
-    this.pedidoService.deleteConcepto(id).subscribe({
-      next: () => {
-        this.showMessage("Concepto Eliminado con Éxito");
-        this.recargar();
-      },
-      error: (error) => this.showMessage(mensajeError(error)),
-    });
-  }
-
-  public cerrarModal() {
-    this.concepto = null;
-    this.conceptoForm.reset();
-    this.btnClose.nativeElement.click();
-
-  }
-
-  private showMessage(message: string) {
-    this.snackBar.open(message, '', {
-      duration: 4500
-    });
+  private async salir(texto: string) {
+    this.datos.cargarPedidos();
+    this.datos.cargarPerfumes(); // las existencias pudieron cambiar
+    await this.router.navigate(['/gestion/pedidos']);
+    this.datos.aviso = { texto };
   }
 }

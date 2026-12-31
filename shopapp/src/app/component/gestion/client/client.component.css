@@ -1,12 +1,60 @@
-mat-form-field {
-    margin: 2px 0;
-}
-.card {
-    box-shadow: 5px 5px 10px 3px rgba(0, 0, 0, 0.5);
+th strong {
+  font-size: 21px;
 }
 
-.error {
-    color: #b3261e !important;
-    margin-top: -20px !important;
-    font-size: 12px !important;
+.correo {
+  overflow-wrap: anywhere;
+}
+
+td.acciones {
+  white-space: nowrap;
+}
+
+td.acciones .enlace + .enlace {
+  margin-left: 16px;
+}
+
+@media (max-width: 900px) {
+  .tabla tbody tr {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "nombre nombre" "tipo cedula" "correo correo" "telefono telefono" "direccion direccion" "acciones acciones";
+    gap: 2px 5px;
+    padding: 16px var(--margen);
+  }
+
+  tbody th {
+    grid-area: nombre;
+  }
+
+  .tipo {
+    grid-area: tipo;
+  }
+
+  .tipo::after {
+    content: ",";
+  }
+
+  .cedula {
+    grid-area: cedula;
+  }
+
+  .cedula::before {
+    content: "cédula ";
+  }
+
+  .correo {
+    grid-area: correo;
+  }
+
+  .telefono {
+    grid-area: telefono;
+  }
+
+  .direccion {
+    grid-area: direccion;
+  }
+
+  td.acciones {
+    grid-area: acciones;
+  }
 }

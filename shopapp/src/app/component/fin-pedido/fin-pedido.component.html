@@ -1,34 +1,19 @@
-<div class="container d-flex justify-content-center my-5" *ngIf="pedido">
-    <div class="row pt-3 box">
-        <h1><strong>Pedido Completado</strong></h1>
-        <h3>Gracias por su pedido.</h3>
-        <h3>Esto es una página de pruebas.</h3>
-
-        <p class="fs-5 mt-3">Pedido número <strong>{{ pedido.idFactura }}</strong></p>
-        <div>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th scope="col">Artículo</th>
-                        <th scope="col" class="text-center">Cantidad</th>
-                        <th scope="col" class="text-end">Importe</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let concepto of pedido.lstConceptos">
-                        <td>{{ nombres[concepto.idPerfume] || 'Perfume ' + concepto.idPerfume }}</td>
-                        <td class="text-center">{{ concepto.cantidad }}</td>
-                        <td class="text-end">{{ concepto.subtotal | currency: 'CRC': '₡' }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="text-end">
-            <p class="mb-1">Subtotal sin IVA: {{ pedido.total - pedido.ivaIncluido | currency: 'CRC': '₡' }}</p>
-            <p class="mb-1">IVA incluido: {{ pedido.ivaIncluido | currency: 'CRC': '₡' }}</p>
-            <p class="fs-4"><strong>TOTAL: {{ pedido.total | currency: 'CRC': '₡' }}</strong></p>
-        </div>
-        <button class="btn btn-success button" routerLink="/home">Aceptar</button>
+<main *ngIf="pedido">
+  <div class="cabecera">
+    <div>
+      <h1>Pedido {{ pedido.idFactura }} recibido</h1>
+      <p>{{ (demoService.demo | async) ? 'Es una demostración: no se cobra ni se entrega. El administrador ya lo ve en su lista.' : 'Gracias por su compra.' }}</p>
     </div>
-
-</div>
+  </div>
+  <div class="lista">
+    <p class="suma" *ngFor="let concepto of pedido.lstConceptos">
+      <span>{{ concepto.cantidad }} de {{ nombres[concepto.idPerfume] || 'Perfume ' + concepto.idPerfume }}</span>
+      <span>{{ concepto.subtotal | precio }}</span>
+    </p>
+    <hr />
+    <p class="suma"><span>Subtotal sin IVA</span><span>{{ pedido.total - iva | precio }}</span></p>
+    <p class="suma"><span>IVA incluido</span><span>{{ iva | precio }}</span></p>
+    <p class="suma total"><span>Total</span><span>{{ pedido.total | precio }}</span></p>
+    <a class="pildora llena grande" routerLink="/">Volver al catálogo</a>
+  </div>
+</main>

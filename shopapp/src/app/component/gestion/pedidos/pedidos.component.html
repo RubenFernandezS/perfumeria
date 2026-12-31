@@ -1,50 +1,60 @@
+<main>
+  <div class="cabecera">
+    <div>
+      <h1>{{ titulo }}</h1>
+      <app-aviso-gestion>Cada cuadro es un frasco del pedido.</app-aviso-gestion>
+    </div>
+    <div class="filtros" role="group" aria-label="Qué pedidos mostrar" *ngIf="datos.pedidos">
+      <button
+        type="button"
+        class="pildora"
+        *ngFor="let opcion of opciones"
+        [class.llena]="filtro === opcion.estado"
+        [attr.aria-pressed]="filtro === opcion.estado"
+        (click)="elegir(opcion.estado)"
+      >
+        {{ opcion.texto }} {{ cuantos(opcion.estado) }}
+      </button>
+    </div>
+  </div>
 
-<div class="d-flex justify-content-center">
-   
-</div>
-
-<div *ngIf="loading ">
-    <mat-progress-bar class="progress-bar" color="accent" mode="indeterminate" *ngIf="loading"></mat-progress-bar>
-</div>
-
-<section id="pedidos" *ngIf="!loading">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card my-4">
-                    <div class="card-header">
-                        <h3><strong>Lista de Pedidos</strong></h3>
-                    </div>
-                    <div class="card-body table-responsive">
-                        <table class="table table-secondary table-striped">
-                            <thead class="thead-dark">
-                                <tr>
-                                    <th>#Id</th>
-                                    <th>Id Cliente</th>
-                                    <th>Fecha</th>
-                                    <th>Total</th>
-                                    <th>Estado</th>
-                                    <th class="text-end">Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let pedido of lstPedidos; let i = index">
-                                    <td>{{ pedido.idFactura }}</td>
-                                    <td>{{ pedido.idCliente }}</td>
-                                    <td>{{ pedido.fecha | date: 'dd/MM/y' }}</td>
-                                    <td>{{ pedido.total | currency: 'CRC': '₡' }}</td>
-                                    <td>{{ pedido.estado }}</td>                                    
-                                    <td class="text-end text-nowrap">
-                                        <button type="button" class="btn btn-sm " aria-label="Editar pedido" (click)="getPedido(pedido)"><i class="fa-solid fa-pen-to-square"></i></button>
-                                        <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar pedido" (click)="deletePedido(pedido.idFactura)"><i class="fa-solid fa-trash"></i></button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>    
-</section>
-
+  <table class="tabla" *ngIf="visibles.length">
+    <thead>
+      <tr>
+        <th scope="col">Pedido</th>
+        <th scope="col">Cliente</th>
+        <th scope="col">Fecha</th>
+        <th scope="col">Frascos</th>
+        <th scope="col" class="numero">Total</th>
+        <th scope="col">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let pedido of visibles; trackBy: porId">
+        <th scope="row"><a [routerLink]="['/gestion/pedidos', pedido.idFactura]">Pedido {{ pedido.idFactura }}</a></th>
+        <td class="cliente">{{ pedido.nombreCliente || pedido.idCliente }}</td>
+        <td class="fecha">{{ fecha(pedido) }}</td>
+        <td class="frascos">
+          <span role="img" [attr.aria-label]="contenido(pedido)">
+            <span *ngFor="let perfume of frascos(pedido)" [style.background]="perfume?.color"><img [appFoto]="perfume?.rutaImagen" alt="" /></span>
+            <b *ngIf="unidades(pedido) > maximo">+{{ unidades(pedido) - maximo }}</b>
+          </span>
+        </td>
+        <td class="numero"><strong>{{ pedido.total | precio }}</strong></td>
+        <td class="estado">
+          <button
+            type="button"
+            class="pildora"
+            *ngIf="pedido.estado === 'Pendiente'; else enviado"
+            [disabled]="guardando"
+            [attr.aria-label]="'Marcar el pedido ' + pedido.idFactura + ' como enviado'"
+            (click)="enviar(pedido)"
+          >
+            Marcar como enviado
+          </button>
+          <ng-template #enviado>{{ pedido.estado }}</ng-template>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</main>

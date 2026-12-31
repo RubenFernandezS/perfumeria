@@ -1,89 +1,415 @@
-/* --verde-acento: solo adorno (bordes y líneas), no tiene contraste suficiente para texto.
-   --verde y --verde-oscuro: texto verde y fondos con letra blanca. */
+/* El color lo pone cada perfume; lo demás usa una sola tinta y el rosado de la marca. */
 :root {
-  --verde-acento: #91c226;
+  --tinta: #24380a;
   --verde: #527510;
-  --verde-oscuro: #446110;
-  --bs-link-color: #0b5ed7;
-  --bs-link-color-rgb: 11, 94, 215;
+  --rosado: #f0d1cf;
+  --linea: #24380a33;
+  --margen: clamp(20px, 3.4vw, 48px);
 }
 
 html,
 body {
-  height: 100%;
-}
-
-/* Rojo del campo con error, más oscuro que el del tema de Material */
-html {
-  --mdc-theme-error: #b3261e;
-  --mdc-filled-text-field-error-label-text-color: #b3261e;
-  --mdc-filled-text-field-error-focus-label-text-color: #b3261e;
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  /*background-color: rgb(217, 219, 221); */
-  background-color: rgb(250, 250, 250);
+  background: #fff;
+  color: var(--tinta);
+  font: 400 19px/1.35 "Ysabeau Office", "Gill Sans", "Trebuchet MS", sans-serif;
 }
 
-.cdk-global-overlay-wrapper,
-.cdk-overlay-container {
-  z-index: 9999 !important;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-/* Apunta directamente a las variables CSS de Material */
-.mat-mdc-snack-bar-container.custom-snackbar {
-  --mdc-snackbar-container-color: #4caf50 !important;
-  --mdc-snackbar-supporting-text-color: white !important;
-  --mat-snack-bar-button-color: white !important;
+h1,
+h2,
+p {
+  margin: 0;
 }
 
-/* Diferentes tipos */
-.mat-mdc-snack-bar-container.success-snackbar {
-  --mdc-snackbar-container-color: #10b981 !important;
-  --mdc-snackbar-supporting-text-color: white !important;
-  --mat-snack-bar-button-color: white !important;
+h1,
+h2 {
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-.mat-mdc-snack-bar-container.error-snackbar {
-  --mdc-snackbar-container-color: #ef4444 !important;
-  --mdc-snackbar-supporting-text-color: white !important;
-  --mat-snack-bar-button-color: white !important;
+h1 {
+  font-size: clamp(40px, 4.2vw, 60px);
 }
 
-.mat-mdc-snack-bar-container.warning-snackbar {
-  --mdc-snackbar-container-color: #f59e0b !important;
-  --mdc-snackbar-supporting-text-color: #1f2937 !important;
-  --mat-snack-bar-button-color: #1f2937 !important;
+strong {
+  font-weight: 600;
 }
 
-.mat-mdc-snack-bar-container.info-snackbar {
-  --mdc-snackbar-container-color: #3b82f6 !important;
-  --mdc-snackbar-supporting-text-color: white !important;
-  --mat-snack-bar-button-color: white !important;
+img {
+  display: block;
+  /* Las fotos traen fondo blanco: así desaparece sobre el color del perfume */
+  mix-blend-mode: multiply;
 }
 
-h3 {
-  letter-spacing: 0.1em !important;
-  margin-bottom: 0px !important;
+a {
+  color: inherit;
+  text-underline-offset: 4px;
 }
 
-.gris {
-  background-color: #555;
-  /*background-color: #537318;*/
+a:hover {
+  color: var(--verde);
 }
 
-/* Para ocultar los botones de aumentar o disminuir en los inputs de tipo number */
-input[type="number"] {
-  -moz-appearance: textfield; /* Firefox */
-}
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none; /* WebKit (Chrome, Safari) */
-  margin: 0; /* Elimina el espacio entre el número y los botones */
-}
-
-.fa-trash {
+button {
+  font: inherit;
+  color: inherit;
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+/* Botones */
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.llena,
+.llena:hover {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.grande {
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: 21px;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cantidad {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+}
+
+.cantidad button {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 21px;
+}
+
+.cantidad span {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Formularios */
+.campo {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 18px;
+}
+
+.grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 20px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.formulario > .campo {
+  flex: none;
+}
+
+.caja {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 19px;
+}
+
+select.caja {
+  padding: 0 14px;
+}
+
+textarea.caja {
+  padding: 12px 18px;
+  border-radius: 26px;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+input[type="color"].caja {
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.caja.ng-invalid.ng-touched,
+.error {
+  border-color: #b3261e;
+}
+
+.error {
+  color: #b3261e;
+  font-size: 17px;
+}
+
+/* Importes */
+.suma {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 20px;
+}
+
+.suma span:last-child {
+  white-space: nowrap;
+}
+
+.suma.total {
+  margin-top: 8px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.suma.total span:last-child {
+  font-size: clamp(32px, 2.8vw, 40px);
+}
+
+/* Artículos de un pedido o del carrito, cada uno sobre su color */
+.articulos {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.articulos > :first-child {
+  flex: 999 1 min(600px, 100%);
+  min-width: 0;
+}
+
+.articulos > .resumen {
+  display: flex;
+  flex: 1 1 min(400px, 100%);
+  flex-direction: column;
+  gap: 20px;
+  padding: 36px var(--margen) 56px clamp(20px, 2.8vw, 40px);
+}
+
+.articulo {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 32px);
+  padding-right: clamp(16px, 2.2vw, 32px);
+  padding-left: var(--margen);
+  background: var(--rosado);
+}
+
+.articulo > img {
+  flex: none;
+  align-self: flex-end;
+  width: clamp(76px, 11vw, 150px);
+  height: clamp(130px, 13vw, 180px);
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.articulo > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 1.7vw, 24px) 0;
+}
+
+.articulo .titulo,
+.articulo .controles {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.articulo .controles {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px clamp(12px, 1.7vw, 24px);
+}
+
+.articulo h2 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.articulo .controles > strong {
+  margin-left: auto;
+  font-size: clamp(22px, 1.9vw, 26px);
+  white-space: nowrap;
+}
+
+/* Listas de la gestión: tabla en la computadora, renglones apilados en el celular */
+.tabla {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th,
+.tabla td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--linea);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tabla thead th {
+  border-top: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tabla tr > :first-child {
+  padding-left: var(--margen);
+}
+
+.tabla tr > :last-child {
+  padding-right: var(--margen);
+}
+
+.tabla .numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .tabla,
+  .tabla tbody {
+    display: block;
+  }
+
+  .tabla thead {
+    display: none;
+  }
+
+  .tabla tbody tr {
+    display: grid;
+    border-top: 1px solid var(--linea);
+  }
+
+  .tabla tbody th,
+  .tabla tbody td,
+  .tabla tbody tr > :first-child,
+  .tabla tbody tr > :last-child {
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* Encabezado de cada lista de la gestión */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: clamp(28px, 3.4vw, 48px) var(--margen) 24px;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cdk-overlay-container {
+  z-index: 9999;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: #24380a;
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mdc-snackbar-supporting-text-font: inherit;
+  --mdc-snackbar-supporting-text-size: 18px;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.mat-mdc-snack-bar-container .mat-mdc-button {
+  --mdc-typography-button-font-family: inherit;
+  font-size: 18px;
+}
+
+.datos-cliente {
+  max-width: calc(900px + 2 * var(--margen));
+  padding: 0 var(--margen) 64px;
+}
+
+.datos-cliente h2 {
+  margin-top: 16px;
+  font-size: 34px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 8px;
 }

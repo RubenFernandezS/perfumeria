@@ -1,33 +1,40 @@
-.header {
-    background-color: #828585;
+nav {
+  display: flex;
+  gap: clamp(12px, 1.7vw, 24px);
+  padding: 12px var(--margen) 0;
+  border-bottom: 1px solid var(--linea);
+  overflow-x: auto;
 }
 
-.menu {
-    background-color: #dfe2e2;
+a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px clamp(8px, 2.8vw, 40px) 12px 0;
+  border-bottom: 5px solid transparent;
+  font-size: 17px;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-button {
-    background-color: #dfe2e2;
-    /* Color normal */
-    border: none;
-    padding: 10px;
-    cursor: pointer;
+a:focus-visible {
+  outline-offset: -3px;
 }
 
-button.active {
-    background-color: rgb(124, 220, 146) !important;
-    /* Color activo */
-    color: #212529;
-    border: none;
+.activa {
+  border-color: var(--tinta);
 }
 
-.button:hover {
-    background-color: rgb(124, 220, 146);
+strong {
+  font-size: clamp(24px, 1.9vw, 27px);
 }
 
-/* En el celular los tres van en una fila: con menos relleno el texto cabe hasta en 320 px */
-@media (max-width: 767.98px) {
-    .menu button {
-        padding: 10px 4px;
-    }
+@media (max-width: 700px) {
+  nav {
+    padding-top: 4px;
+  }
+
+  a {
+    flex: 1 0 auto;
+  }
 }

@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { HomeComponent } from './component/home/home.component';
+import { FichaComponent } from './component/ficha/ficha.component';
+import { EditarPerfumeComponent } from './component/gestion/editar-perfume/editar-perfume.component';
 import { ErrorComponent } from './component/error/error.component';
 import { GestionComponent } from './component/gestion/gestion.component';
 import { PerfumesComponent } from './component/gestion/perfumes/perfumes.component';
@@ -16,6 +18,7 @@ import { DetalleComponent } from './component/gestion/pedidos/detalle/detalle.co
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'home', component: HomeComponent },
+  { path: 'perfume/:id', component: FichaComponent },
   { path: 'pedido', component: PedidoComponent },
   { path: 'cliente', component: ClienteComponent },
   { path: 'finPedido', component: FinPedidoComponent },
@@ -27,9 +30,10 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'pedidos', pathMatch: 'full' },
       { path: 'perfumes', component: PerfumesComponent },
+      { path: 'perfumes/:id', component: EditarPerfumeComponent }, // o "nuevo"
       { path: 'client', component: ClientComponent },
       { path: 'pedidos', component: PedidosComponent },
-      { path: 'detalle', component: DetalleComponent },
+      { path: 'pedidos/:id', component: DetalleComponent },
     ],
   },
 
@@ -37,7 +41,14 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [
+    // reload: "Catálogo" vuelve a bajar hasta la lista aunque ya se esté en la portada
+    RouterModule.forRoot(routes, {
+      scrollPositionRestoration: 'enabled',
+      anchorScrolling: 'enabled',
+      onSameUrlNavigation: 'reload',
+    }),
+  ],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

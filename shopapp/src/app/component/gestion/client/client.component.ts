@@ -1,13 +1,11 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Address } from 'src/app/model/address';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Cliente } from 'src/app/model/cliente';
 import { Demo } from 'src/app/model/demo';
-import { ResponseClientBackend } from 'src/app/model/responseClientBackend';
-import { mensajeError } from 'src/app/services/api.interceptor';
 import { ClienteService } from 'src/app/services/cliente.service';
 import { DemoService } from 'src/app/services/demo.service';
+import { CAMPOS_CLIENTE, CAMPOS_DIRECCION } from 'src/app/shared/campos-cliente';
+import { GestionDatosService } from '../gestion-datos.service';
 
 @Component({
   selector: 'app-client',
@@ -15,160 +13,116 @@ import { DemoService } from 'src/app/services/demo.service';
   styleUrls: ['./client.component.css'],
 })
 export class ClientComponent implements OnInit {
-  public loading: boolean = false;
-  public lstClients: Cliente[] = [];
-  public address?: Address = null;
-  public client?: Cliente = null;
-
-  public clientForm;
+  public readonly campos = CAMPOS_CLIENTE;
+  public readonly camposDireccion = CAMPOS_DIRECCION;
+  /** El que se está editando; sin él se ve la lista. */
+  public client: Cliente = null;
+  public clientForm: FormGroup;
+  public guardando = false;
+  // undefined mientras no se sabe
   public demo?: Demo | null;
 
-  @ViewChild('btnClose') btnClose: ElementRef;
-
   constructor(
+    public datos: GestionDatosService,
     private clientService: ClienteService,
-    private snackBar: MatSnackBar,
     private formBuilder: FormBuilder,
-    private demoService: DemoService
+    private demoService: DemoService,
   ) {}
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.demoService.demo.subscribe((demo) => (this.demo = demo));
-    this.getClients();
-    this.initFormBuilder();
   }
 
-  initFormBuilder() {
+  editar(cliente: Cliente) {
+    this.client = cliente;
+    this.datos.aviso = null;
+    this.crearFormulario();
+    window.scrollTo(0, 0);
+  }
+
+  private crearFormulario() {
+    const direccion = this.client.address;
     this.clientForm = this.formBuilder.group({
       nombre: [
-        this.client?.name || '',
+        this.client.name || '',
         [Validators.required, Validators.maxLength(80)],
       ],
       apellido: [
-        this.client?.apellido || '',
+        this.client.apellido || '',
         [Validators.required, Validators.maxLength(80)],
       ],
       email: [
-        this.client?.email || '',
+        this.client.email || '',
         [Validators.required, Validators.email, Validators.maxLength(100)],
       ],
       contrasenia: ['', [Validators.minLength(8), Validators.maxLength(100)]],
       codigoPostal: [
-        this.address?.codigoPostal || '',
+        direccion?.codigoPostal || '',
         [Validators.required, Validators.maxLength(20)],
       ],
       provincia: [
-        this.address?.provincia || '',
+        direccion?.provincia || '',
         [Validators.required, Validators.maxLength(15)],
       ],
       canton: [
-        this.address?.canton || '',
+        direccion?.canton || '',
         [Validators.required, Validators.maxLength(20)],
       ],
       distrito: [
-        this.address?.distrito || '',
+        direccion?.distrito || '',
         [Validators.required, Validators.maxLength(20)],
       ],
       detalles: [
-        this.address?.detalles || '',
+        direccion?.detalles || '',
         [Validators.required, Validators.maxLength(500)],
       ],
       telefono: [
-        this.client?.telefono || '',
+        this.client.telefono || '',
         [Validators.required, Validators.maxLength(10)],
       ],
-      estado: [this.client?.estado || 'Activo', Validators.required],
-      rol: [this.client?.rol || 'client', Validators.required],
+      estado: [this.client.estado || 'Activo', Validators.required],
     });
   }
 
-  getClients() {
-    this.loading = true;
-    this.clientService.getAllClient().subscribe({
-      next: (clients) => {
-        this.loading = false;
-        this.lstClients = clients;
+  guardar() {
+    if (this.guardando || this.clientForm.invalid) return;
+    this.guardando = true;
+    const { codigoPostal, provincia, canton, distrito, detalles, nombre, ...datos } = this.clientForm.value;
+    const cliente: Cliente = {
+      ...datos,
+      name: nombre,
+      idcliente: this.client.idcliente,
+      rol: this.client.rol,
+      address: {
+        idAddress: this.client.address?.idAddress ?? 0,
+        codigoPostal, provincia, canton, distrito, detalles,
+        estado: 'Activo',
+      },
+    };
+    this.clientService.updateClient({ message: 'Enviada', cliente }).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.client = null;
+        this.terminar(`Se guardaron los datos de ${nombre}.`);
       },
       error: (error) => {
-        this.loading = false;
-        this.showMessage(mensajeError(error));
+        this.guardando = false;
+        this.datos.error(error);
       },
     });
   }
 
-  getClient(client: Cliente) {
-    this.client = client;
-    this.address = client.address;
-    this.initFormBuilder();
-  }
-
-  deleteClient(idcliente: number) {
-    if (!confirm('¿Eliminar este cliente? Si tiene pedidos, quedará inactivo.')) return;
-    this.clientService.deleteClient(idcliente).subscribe({
-      next: (res) => {
-        this.showMessage(res.mensaje);
-        this.getClients();
-      },
-      error: (error) => this.showMessage(mensajeError(error)),
+  eliminar(cliente: Cliente) {
+    if (!confirm(`¿Eliminar a ${cliente.name} ${cliente.apellido}? Si tiene pedidos, la cuenta quedará inactiva.`)) return;
+    this.clientService.deleteClient(cliente.idcliente).subscribe({
+      next: ({ mensaje }) => this.terminar(mensaje + '.'),
+      error: (error) => this.datos.error(error),
     });
   }
 
-  //Para editar un cliente
-  editClient() {
-    let newClient = this.InitClient();
-
-    let response: ResponseClientBackend = {
-      message: 'Enviada',
-      cliente: newClient,
-    };
-
-    this.clientService.updateClient(response).subscribe({
-      next: () => {
-        this.showMessage('Cliente editado exitosamente');
-        this.cerrarModal();
-        this.getClients();
-      },
-      error: (error) => this.showMessage(mensajeError(error)),
-    });
-  }
-
-  //Inicializa el cliente
-  private InitClient(): Cliente {
-    let address: Address = {
-      idAddress: this.client.address?.idAddress ?? 0,
-      codigoPostal: this.clientForm.get('codigoPostal').value,
-      provincia: this.clientForm.get('provincia').value,
-      canton: this.clientForm.get('canton').value,
-      distrito: this.clientForm.get('distrito').value,
-      detalles: this.clientForm.get('detalles').value,
-      estado: 'Activo',
-    };
-
-    let newClient: Cliente = {
-      idcliente: this.client.idcliente,
-      name: this.clientForm.get('nombre').value,
-      apellido: this.clientForm.get('apellido').value,
-      email: this.clientForm.get('email').value,
-      contrasenia: this.clientForm.get('contrasenia').value,
-      telefono: this.clientForm.get('telefono').value,
-      estado: this.clientForm.get('estado').value,
-      rol: this.clientForm.get('rol').value,
-      address: address,
-    };
-    return newClient;
-  }
-
-  //Cerral del Modal de Agregar y Editar Perfumes
-  public cerrarModal() {
-    this.client = null;
-    this.initFormBuilder();
-    this.clientForm.reset();
-    this.btnClose.nativeElement.click();
-  }
-
-  private showMessage(message: string) {
-    this.snackBar.open(message, '', {
-      duration: 4500,
-    });
+  private terminar(texto: string) {
+    this.datos.aviso = { texto };
+    this.datos.cargarClientes();
+    window.scrollTo(0, 0);
   }
 }

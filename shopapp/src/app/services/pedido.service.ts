@@ -9,7 +9,6 @@ import { Concepto } from '../model/concepto';
   providedIn: 'root',
 })
 export class PedidoService {
-  private pedido: Pedido = null;
   private url: string = environment.baseUrl;
 
   constructor(private http: HttpClient) {}
@@ -44,13 +43,5 @@ export class PedidoService {
 
   deleteConcepto(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/Pedido/deleteConcepto/${id}`);
-  }
-
-  get getPedido() {
-    return this.pedido;
-  }
-
-  setPedido(pedido: Pedido) {
-    this.pedido = pedido;
   }
 }

@@ -1,245 +1,141 @@
-import { Component, OnInit } from '@angular/core';
-
-import { PerfumeService } from 'src/app/services/perfume.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Concepto } from 'src/app/model/concepto';
-import { Router } from '@angular/router';
-import { CarritoComprasService } from 'src/app/services/carrito-compras.service';
+import { Location } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { Perfume } from 'src/app/model/perfume';
 import { mensajeError } from 'src/app/services/api.interceptor';
-import { ClienteService } from 'src/app/services/cliente.service';
-import { DemoService } from 'src/app/services/demo.service';
+import { PerfumeService } from 'src/app/services/perfume.service';
+import { FAMILIAS, porTono } from 'src/app/shared/perfumes';
 import { sinTildes } from 'src/app/shared/sin-tildes';
-import { combineLatest, from, map, switchMap } from 'rxjs';
+
+const DESTACADOS = 7;
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
 })
-export class HomeComponent implements OnInit {
-  public lstPerfumes: Perfume[] = [];
-  public lstMarcas: string[] = [];
-  public lstFiltrada: Perfume[] = [];
+export class HomeComponent implements OnInit, OnDestroy {
+  public perfumes: Perfume[] = [];
+  public filtrados: Perfume[] = [];
+  public destacados: Perfume[] = [];
+  public marcas: string[] = [];
+  public familias: typeof FAMILIAS = [];
 
-  public lstPerfumesFactura: Perfume[] = [];
-  public lstConceptos: Concepto[] = [];
-  public sizeCar: number = 0;
+  public texto = '';
+  public marca = '';
+  public familia = '';
+  public todos = false;
 
-  public page?: number = 1;
-  public filterPerfumes: string = '';
-  public marcaSeleccionada: string = '';
-  public loading: boolean = false;
-  public error: string = '';
+  public loading = false;
+  public error = '';
+  private catalogo: Subscription;
 
-  // Mapa de cantidades usando el ID del perfume como clave (CORRECCIÓN DEL BUG)
-  public cantidades: { [id: number]: number } = {};
-
-  public perfume: Perfume = null;
-
-  constructor(
-    private perfumeService: PerfumeService,
-    private snackBar: MatSnackBar,
-    private router: Router,
-    private carrito: CarritoComprasService,
-    private clienteService: ClienteService,
-    private demoService: DemoService,
-  ) {}
-
-  // Se espera a saber si hay sesión, para que la franja no aparezca y se quite enseguida
-  public readonly ofrecerDemo = from(this.clienteService.sesionLista).pipe(
-    switchMap(() => combineLatest([this.demoService.demo, this.clienteService.client])),
-    map(([demo, sesion]) => !!demo && !sesion),
-  );
+  constructor(private perfumeService: PerfumeService, private route: ActivatedRoute, private location: Location) {}
 
   ngOnInit() {
-    this.getPerfumes();
-
-    const { perfumes, conceptos } = this.carrito.leerCarrito();
-    this.lstPerfumesFactura = perfumes;
-    this.lstConceptos = conceptos;
-    this.sizeCar = perfumes.length;
+    const filtros = this.route.snapshot.queryParamMap;
+    this.texto = filtros.get('buscar') ?? '';
+    this.marca = filtros.get('marca') ?? '';
+    this.familia = filtros.get('familia') ?? '';
+    this.todos = filtros.has('todos');
+    this.cargar();
   }
 
-  getPerfumes() {
+  ngOnDestroy() {
+    this.catalogo?.unsubscribe();
+  }
+
+  cargar() {
     this.loading = true;
     this.error = '';
-    this.perfumeService.getPerfume().subscribe({ next: (perfumes) => {
-      if (perfumes.length === 0) {
-        this.showMessage('No hay perfumes disponibles');
+    this.catalogo = this.perfumeService.getCatalogo().subscribe({
+      next: (perfumes) => {
         this.loading = false;
-        return;
-      }
-
-      this.lstPerfumes = perfumes.filter(
-        (p) => p.estado === 'Activo' && p.stock > 0,
-      );
-
-      // Inicializa cantidades usando el ID como clave
-      this.lstPerfumes.forEach((p) => (this.cantidades[p.id] = 0));
-
-      this.lstFiltrada = [...this.lstPerfumes];
-      this.getMarcas();
-      this.loading = false;
-    }, error: (error) => {
-      this.loading = false;
-      this.error = mensajeError(error);
-    } });
+        this.recibir(perfumes.filter((p) => p.estado === 'Activo' && p.stock > 0));
+        if (perfumes.length === 0) this.error = 'No hay perfumes disponibles.';
+      },
+      error: (error) => {
+        this.loading = false;
+        this.error = mensajeError(error);
+      },
+    });
   }
 
-  getPerfume(perfume: Perfume) {
-    this.perfume = perfume;
+  private recibir(perfumes: Perfume[]) {
+    this.perfumes = porTono(perfumes);
+    this.marcas = [...new Set(perfumes.map((p) => p.marca))].sort((a, b) => a.localeCompare(b, 'es'));
+    this.familias = FAMILIAS.filter((f) => perfumes.some((p) => p.familia === f.nombre));
+    // Un filtro guardado puede apuntar a algo que ya no está
+    if (!this.marcas.includes(this.marca)) this.marca = '';
+    if (!this.familias.some((f) => f.nombre === this.familia)) this.familia = '';
+
+    // Repartidos entre los que tienen color y notas, para que la franja recorra todos los tonos
+    const completos = this.perfumes.filter((p) => p.color && p.notasSalida && p.rutaImagen);
+    this.destacados =
+      completos.length < DESTACADOS
+        ? []
+        : Array.from({ length: DESTACADOS }, (_, i) => completos[Math.round((i * (completos.length - 1)) / (DESTACADOS - 1))]);
+    this.aplicarFiltros();
   }
 
-  // CORRECCIÓN: recibe el perfume completo en lugar del índice
-  addCar(perfume: Perfume) {
-    const cantidad = this.cantidades[perfume.id];
-    if (cantidad > 0) {
-      if (perfume.stock >= cantidad) {
-        const concepto: Concepto = {
-          idConcepto: 1,
-          idFactura: 1,
-          cantidad: cantidad,
-          precioUnitario: perfume.precioVenta,
-          subtotal: perfume.precioVenta * cantidad,
-          idPerfume: perfume.id,
-          estado: 'Activo',
-        };
-        if (
-          !this.lstConceptos.find((c) => c.idPerfume === concepto.idPerfume)
-        ) {
-          this.lstConceptos.push(concepto);
-          this.lstPerfumesFactura.push(perfume);
-          this.sizeCar = this.lstPerfumesFactura.length;
-          this.guardarCarrito();
-          this.showMessage('¡Agregado al carrito!');
-        } else {
-          this.showMessage('Este perfume ya está en el carrito');
-        }
-      } else {
-        this.showMessage(
-          `Solo hay disponibles ${perfume.stock} unidades de ${perfume.nombre}`,
-        );
-      }
-    } else {
-      this.showMessage('Seleccione la cantidad antes de agregar al carrito');
-    }
+  get sinFiltros(): boolean {
+    return !this.texto.trim() && !this.marca && !this.familia;
   }
 
-  // Aplica búsqueda por texto Y filtro de marca al mismo tiempo
+  /** En el celular se empieza con una muestra. */
+  get recortado(): boolean {
+    return !this.todos && this.sinFiltros && this.perfumes.length > 8;
+  }
+
+  get columnas(): number {
+    const cuantos = this.filtrados.length;
+    return cuantos === 7 ? 7 : Math.max(1, Math.min(cuantos, 6));
+  }
+
+  filtrar() {
+    this.aplicarFiltros();
+    this.recordar();
+  }
+
+  elegirFamilia(familia: string) {
+    this.familia = familia;
+    this.filtrar();
+  }
+
+  limpiar() {
+    this.texto = this.marca = this.familia = '';
+    this.filtrar();
+  }
+
+  verTodos() {
+    this.todos = true;
+    this.recordar();
+  }
+
+  porId(_: number, perfume: Perfume) {
+    return perfume.id;
+  }
+
   private aplicarFiltros() {
-    this.page = 1;
     // trim: los teclados de celular agregan un espacio al completar la palabra
-    const buscado = sinTildes(this.filterPerfumes.trim());
-    this.lstFiltrada = this.lstPerfumes.filter((perfume) => {
-      const coincideMarca =
-        !this.marcaSeleccionada ||
-        this.marcaSeleccionada === 'Todas' ||
-        perfume.marca === this.marcaSeleccionada;
-
-      const coincideBusqueda =
-        !buscado ||
-        sinTildes(perfume.nombre).includes(buscado) ||
-        sinTildes(perfume.marca).includes(buscado);
-
-      return coincideMarca && coincideBusqueda;
-    });
+    const buscado = sinTildes(this.texto.trim());
+    this.filtrados = this.perfumes.filter(
+      (p) =>
+        (!this.familia || p.familia === this.familia) &&
+        (!this.marca || p.marca === this.marca) &&
+        (!buscado || sinTildes(p.nombre).includes(buscado) || sinTildes(p.marca).includes(buscado)),
+    );
   }
 
-  filteredPerfumes() {
-    this.aplicarFiltros();
+  /** Los filtros van en la dirección: al volver de un perfume, la lista sigue igual. */
+  private recordar() {
+    const filtros = new URLSearchParams();
+    if (this.texto.trim()) filtros.set('buscar', this.texto.trim());
+    if (this.marca) filtros.set('marca', this.marca);
+    if (this.familia) filtros.set('familia', this.familia);
+    if (this.todos) filtros.set('todos', '1');
+    // Con el mismo estado, o el navegador olvida hasta dónde se había bajado
+    this.location.replaceState(this.location.path().split('?')[0], filtros.toString(), this.location.getState());
   }
-
-  private guardarCarrito() {
-    this.carrito.insertarConceptos(this.lstConceptos);
-    this.carrito.insertarPerfumes(this.lstPerfumesFactura);
-  }
-
-  enviarDatosAFactura() {
-    this.guardarCarrito();
-    this.router.navigate(['pedido']);
-  }
-
-  getCantidad(event: any, perfume: Perfume) {
-    const val = Number(event.target.value);
-    this.cantidades[perfume.id] = val >= 0 ? Math.floor(val) : 0;
-  }
-
-  // CORRECCIÓN: recibe el perfume completo para acceder a stock e id correctamente
-  addCantidad(perfume: Perfume) {
-    if (perfume.stock > this.cantidades[perfume.id]) {
-      this.cantidades[perfume.id]++;
-    } else {
-      this.showMessage(
-        `Solo hay disponibles ${perfume.stock} unidades de ${perfume.nombre}`,
-      );
-    }
-  }
-
-  // CORRECCIÓN: recibe el perfume completo
-  restarCantidad(perfume: Perfume) {
-    if (this.cantidades[perfume.id] >= 1) {
-      this.cantidades[perfume.id]--;
-    }
-  }
-
-  // Obtiene la lista filtrada por marca (combina con búsqueda activa)
-  getListaFiltrada(marca: string) {
-    this.marcaSeleccionada = marca;
-    this.aplicarFiltros();
-  }
-
-  // Obtiene las marcas únicas de los perfumes
-  private getMarcas() {
-    const lst: string[] = ['Todas'];
-    this.lstPerfumes.forEach((perfume) => {
-      if (!lst.includes(perfume.marca)) {
-        lst.push(perfume.marca);
-      }
-    });
-    this.lstMarcas = lst;
-  }
-
-  public closeModal() {}
-
-  private showMessage(message: string) {
-    this.snackBar.open(message, '✕', {
-      duration: 4500,
-      verticalPosition: 'bottom',
-      panelClass: 'warning-snackbar',
-    });
-  }
-
-  imagenes = [
-    {
-      url: 'assets/img/Pacco-Rabanne.jpeg',
-      titulo: 'Paco Rabanne',
-      descripcion: 'Fragancias icónicas con carácter',
-    },
-    {
-      url: 'assets/img/Versace.jpeg',
-      titulo: 'Versace',
-      descripcion: 'Lujo y elegancia en cada gota',
-    },
-    {
-      url: 'assets/img/Carolina-Herrera.jpg',
-      titulo: 'Carolina Herrera',
-      descripcion: 'Sofisticación atemporal',
-    },
-    {
-      url: 'assets/img/Versace2.jpeg',
-      titulo: 'Versace',
-      descripcion: 'La esencia del glamour',
-    },
-    {
-      url: 'assets/img/Pacco-Rabanne.jpeg',
-      titulo: 'Paco Rabanne',
-      descripcion: 'Audacia en estado puro',
-    },
-    {
-      url: 'assets/img/Versace.jpeg',
-      titulo: 'Versace',
-      descripcion: 'Una fragancia, una historia',
-    },
-  ];
 }

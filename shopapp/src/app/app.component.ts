@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { InactivityService } from './services/inactivity.service';
 import { ClienteService } from './services/cliente.service';
@@ -15,6 +15,7 @@ const LIMITE_INACTIVIDAD = 15 * 60 * 1000;
 export class AppComponent implements OnInit, OnDestroy {
   title = 'shop-app';
   public avisoInactividad = false;
+  public enGestion = false;
 
   private suscripciones = new Subscription();
 
@@ -42,8 +43,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.suscripciones.add(this.inactivityService.inactivo.subscribe(() => this.cerrarPorInactividad()));
     this.suscripciones.add(
       this.router.events
-        .pipe(filter((evento) => evento instanceof NavigationStart))
-        .subscribe(() => this.cerrarModales())
+        .pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
+        .subscribe((evento) => (this.enGestion = evento.urlAfterRedirects.startsWith('/gestion')))
     );
   }
 
@@ -54,18 +55,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // El carrito se conserva: no depende de la sesión
   private cerrarPorInactividad(): void {
-    const enGestion = this.router.url.startsWith('/gestion');
+    const { enGestion } = this;
     this.clientService.logout();
     if (enGestion) this.router.navigate(['/login']);
     // No es un snackbar: cualquier otro mensaje lo reemplazaría
     this.avisoInactividad = true;
-  }
-
-  // El fondo del modal vive en <body>: al cambiar de pantalla quedaría bloqueando la página
-  private cerrarModales(): void {
-    const { bootstrap } = window as any; // script global, ver angular.json
-    document
-      .querySelectorAll('.modal.show')
-      .forEach((modal) => bootstrap?.Modal.getInstance(modal)?.hide());
   }
 }

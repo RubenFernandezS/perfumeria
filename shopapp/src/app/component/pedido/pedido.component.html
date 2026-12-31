@@ -1,77 +1,50 @@
-
-
-<div class="container">
-    <div class="row page-header">Resumen de la Compra</div>
-<!--
-    <div class="row progress">
-        <div class="progress-item progress-item-1">01. Resumen</div>
-        <div class="progress-item progress-item-2">02. Login</div>
-        <div class="progress-item progress-item-3">03. Registro</div>
-        <div class="progress-item progress-item-4">04. Fin del Pedido</div>
+<main class="articulos">
+  <div>
+    <div class="cabecera">
+      <div>
+        <button type="button" class="enlace" routerLink="/home"><span aria-hidden="true">←</span> Seguir comprando</button>
+        <h1>{{ lstPerfumes.length ? 'Su carrito' : 'El carrito está vacío' }}</h1>
+        <p role="status" *ngIf="actualizando">Verificando precios y existencias…</p>
+      </div>
     </div>
--->
-    <div class="row">
-        <div class="card mt-2 mb-5">
-            <div class="card-header">
-                <h2><strong>Artículos en el Carrito</strong></h2>
-                <button class="btn btn-info" routerLink="/home">Seguir Comprando</button>
-            </div>
-            <div class="card-body">
-                <p class="text-center" role="status" *ngIf="actualizando">Verificando precios y existencias…</p>
-                <div class="alert alert-warning" role="alert" *ngIf="avisos.length > 0">
-                    <strong>Aviso sobre su carrito:</strong>
-                    <ul class="mb-0">
-                        <li *ngFor="let aviso of avisos">{{ aviso }}</li>
-                    </ul>
-                </div>
-                <div *ngFor="let perfume of lstPerfumes; let i = index">
-                    <div class="row">
-                        <div  class="col-sm-12 col-md-2 item-pedido">
-                            <img class="img" [appFoto]="perfume.rutaImagen" [alt]="perfume.nombre" width="80" height="100">
-                        </div>                        
-                        <h3 class="col-sm-12 col-md-3 item-pedido">{{ perfume.nombre }}</h3>
-                        <h3 class="col-sm-12 col-md-2 item-pedido">{{ perfume.precioVenta | currency: 'CRC': '₡' }}</h3>
-                        <div class="col-sm-12 col-md-2 item-pedido">
-                            <button type="button" class="btn btn-danger" aria-label="Quitar uno" [disabled]="lstConceptos[i].cantidad <= 1" (click)="restarCantidad(i)"><strong>-</strong></button>
-                            <input class="cantidad" name="txtCantidad" #txtCantidad matTooltip="Editar Cantidad de Perfumes" 
-                            type="number" value="{{ lstConceptos[i].cantidad }}" (change)="actualizarLista($event, i)">
-                            <button type="button" class="btn btn-success btn-add" aria-label="Agregar uno" (click)="addCantidad(i)"><strong>+</strong></button>
-                        </div>                        
-                        <h3 class="col-sm-12 col-md-2 item-pedido">{{ lstConceptos[i].cantidad * perfume.precioVenta | currency: 'CRC': '₡' }}</h3>
-                        <button type="button" class="col-sm-12 col-md-1 btn-borrar item-pedido" matTooltip="Eliminar Perfume"
-                            [attr.aria-label]="'Eliminar ' + perfume.nombre" (click)="eliminarArticulo(i, $event)">
-                            <i class="fa-solid fa-trash-can icon" aria-hidden="true"></i>
-                        </button>
-
-                    </div>
-                    <hr>
-                </div>  
-
-                <p class="text-center my-4" *ngIf="lstPerfumes.length === 0">El carrito está vacío.</p>
-
-                <div class="total">
-                    <div class="text-end">
-                        <ng-container *ngIf="hayDesglose">
-                            <p class="fs-5 mb-1">Subtotal sin IVA: {{ subtotalSinIva | currency: 'CRC': '₡' }}</p>
-                            <p class="fs-5 mb-1">IVA incluido: {{ ivaIncluido | currency: 'CRC': '₡' }}</p>
-                        </ng-container>
-                        <h2>TOTAL:  {{ total | currency: 'CRC': '₡'  }} </h2>
-                    </div>
-                </div>
-
-            </div>
-            <div class="card-footer" *ngIf="client == null && lstPerfumes.length > 0">
-                <h2>{{ demo ? 'Para continuar la compra, inicie sesión' : 'Para continuar la compra, seleccione una opción' }}</h2>
-            </div>
-            <div class="card-footer" *ngIf="client == null && lstPerfumes.length > 0">
-                <button class="btn btn-success me-2" routerLink="/cliente" *ngIf="!demo">Registrarse</button>
-                <button class="btn btn-primary ms-2" routerLink="/login">Iniciar Sesión</button>
-            </div>
-            <div class="card-footer" *ngIf="client != null && lstPerfumes.length > 0">
-                <button class="btn btn-primary ms-2" [disabled]="enviando || actualizando" (click)="confirmOrder()">Confirmar Pedido</button>
-            </div>
-
+    <div class="avisos" role="alert" *ngIf="avisos.length > 0">
+      <p *ngFor="let aviso of avisos">{{ aviso }}</p>
+    </div>
+    <article class="articulo" *ngFor="let perfume of lstPerfumes; let i = index" [style.background]="perfume.color">
+      <img [appFoto]="perfume.rutaImagen" alt="" />
+      <div>
+        <div class="titulo">
+          <div><h2>{{ perfume.nombre }}</h2>{{ perfume.marca }}</div>
+          <button type="button" class="enlace" [attr.aria-label]="'Quitar ' + perfume.nombre + ' del carrito'" (click)="eliminarArticulo(i, $event)">Quitar</button>
         </div>
-    </div>
+        <div class="controles">
+          <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + perfume.nombre">
+            <button type="button" aria-label="Quitar uno" [disabled]="lstConceptos[i].cantidad <= 1" (click)="restarCantidad(i)">−</button>
+            <span aria-live="polite">{{ lstConceptos[i].cantidad }}</span>
+            <button type="button" aria-label="Agregar uno" (click)="addCantidad(i)">+</button>
+          </div>
+          <span>{{ perfume.precioVenta | precio }} cada uno</span>
+          <strong>{{ lstConceptos[i].cantidad * perfume.precioVenta | precio }}</strong>
+        </div>
+      </div>
+    </article>
+  </div>
 
-</div>
+  <div class="resumen" *ngIf="lstPerfumes.length > 0">
+    <div>
+      <ng-container *ngIf="hayDesglose">
+        <p class="suma"><span>Subtotal sin IVA</span><span>{{ subtotalSinIva | precio }}</span></p>
+        <p class="suma"><span>IVA incluido</span><span>{{ ivaIncluido | precio }}</span></p>
+      </ng-container>
+      <p class="suma total"><span>Total</span><span>{{ total | precio }}</span></p>
+    </div>
+    <button type="button" class="pildora llena grande" *ngIf="client" [disabled]="enviando || actualizando" (click)="confirmOrder()">
+      Confirmar el pedido
+    </button>
+    <ng-container *ngIf="!client">
+      <a class="pildora llena grande" routerLink="/login">Entrar para confirmar</a>
+      <a class="pildora grande" routerLink="/cliente" *ngIf="demo === null">Crear una cuenta</a>
+    </ng-container>
+    <p *ngIf="demo">Es una demostración: el pedido no se cobra ni se entrega.</p>
+  </div>
+</main>

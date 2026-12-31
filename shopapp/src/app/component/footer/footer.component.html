@@ -1,21 +1,8 @@
-<footer id="pie-pagina" class="gris text-white p-5">
-  <div class="container">
-    <div class="row">
-      <div class="col-sm-12 d-flex justify-content-center">
-        <a href="">
-          <img
-            class="social mx-2 mb-5"
-            src="assets/icon/instagram.png"
-            alt=""
-          />
-        </a>
-        <a href="">
-          <img class="social mx-2 mb-5" src="assets/icon/facebook.png" alt="" />
-        </a>
-      </div>
-      <div class="col-sm-12">
-        <p class="lead text-center"></p>
-      </div>
-    </div>
-  </div>
+<footer>
+  <span class="marca"><app-logo [alto]="64"></app-logo>Perfumería</span>
+  <p *ngIf="demoService.demo | async as demo">
+    Esta tienda es una demostración con pedidos y clientes inventados. Todo vuelve a su estado inicial cada
+    {{ demo.horasReinicio }} horas.
+  </p>
+  <a href="https://ferseg.cloud">Ver el portafolio</a>
 </footer>

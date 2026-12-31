@@ -1,0 +1,40 @@
+<main>
+  <section class="ficha" *ngIf="perfume" [style.background]="perfume.color">
+    <div class="foto"><img [appFoto]="perfume.rutaImagen" [alt]="'Frasco de ' + perfume.nombre" /></div>
+    <div class="datos">
+      <button type="button" class="enlace" (click)="volver()"><span aria-hidden="true">←</span> Volver al catálogo</button>
+      <div>
+        <p class="marca">{{ perfume.marca }}</p>
+        <h1>{{ perfume.nombre }}</h1>
+      </div>
+      <p class="detalle">{{ resumen }} {{ perfume.descripcion }}</p>
+      <div class="notas" *ngIf="perfume.notasSalida || perfume.notasFondo">
+        <div *ngIf="perfume.notasSalida"><h2>Al aplicarlo</h2><p>{{ perfume.notasSalida }}</p></div>
+        <div *ngIf="perfume.notasFondo"><h2>Cuando se seca</h2><p>{{ perfume.notasFondo }}</p></div>
+      </div>
+      <div class="compra">
+        <p><strong>{{ perfume.precioVenta | precio }}</strong> IVA incluido. {{ existencias }}</p>
+        <ng-container *ngIf="perfume.stock > 0">
+          <div class="cantidad" role="group" aria-label="Cantidad">
+            <button type="button" aria-label="Quitar uno" [disabled]="cantidad <= 1" (click)="cantidad = cantidad - 1">−</button>
+            <span aria-live="polite">{{ cantidad }}</span>
+            <button type="button" aria-label="Agregar uno" [disabled]="cantidad >= perfume.stock" (click)="cantidad = cantidad + 1">+</button>
+          </div>
+          <button type="button" class="pildora llena grande" (click)="comprar()">{{ textoComprar }}</button>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+
+  <p class="mensaje" role="status" *ngIf="!perfume">
+    {{ error || (cargando ? 'Cargando el perfume…' : 'Este perfume no está disponible.') }}
+    <a routerLink="/" *ngIf="!cargando">Ver el catálogo</a>
+  </p>
+
+  <section class="parecidos" *ngIf="parecidos.length">
+    <h2>Huelen parecido</h2>
+    <div class="muro" [style.--columnas]="parecidos.length">
+      <app-celda-perfume *ngFor="let otro of parecidos" [perfume]="otro"></app-celda-perfume>
+    </div>
+  </section>
+</main>

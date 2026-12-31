@@ -1,18 +1,22 @@
-.box {
-    width: min(550px, 100%);
-    box-shadow: 1px 1px 8px 8px #bbbbbbbb;
-    border-radius: 8px;
-    padding-bottom: 15px;
+h1 + p {
+  margin-top: 12px;
+  font-size: 22px;
 }
 
-.button {
-    width: 95%;
-    margin: auto;
-    margin-top: 10px;
-    font-size: 18px;
-    letter-spacing: 0.12em;
+.lista {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  padding: 0 var(--margen) 64px;
 }
 
-h1 {
-    letter-spacing: 0.08em;
+hr {
+  width: 100%;
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.lista .grande {
+  margin-top: 20px;
 }

@@ -1,0 +1,68 @@
+main {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.vista {
+  position: relative;
+  flex: 1 1 420px;
+  min-height: 860px;
+  padding: 24px var(--margen);
+}
+
+.vista p {
+  min-height: 1.35em;
+  margin-top: 24px;
+  font-size: 22px;
+}
+
+.vista img {
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  width: 80%;
+  height: 500px;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+form {
+  flex: 1 1 560px;
+  padding: 40px var(--margen) 48px clamp(20px, 2.8vw, 40px);
+}
+
+.campo.corto {
+  flex-basis: 150px;
+}
+
+
+.eliminar {
+  margin-left: auto;
+}
+
+.cargando {
+  padding: 56px var(--margen);
+  font-size: 22px;
+}
+
+@media (max-width: 1060px) {
+  .vista {
+    flex-basis: 100%;
+    min-height: 400px;
+    padding: 12px var(--margen);
+  }
+
+  .vista p {
+    margin-top: 8px;
+  }
+
+  .vista img {
+    height: 230px;
+  }
+
+  form {
+    flex-basis: 100%;
+    min-width: 0;
+    padding: 28px var(--margen) 40px;
+  }
+}

@@ -166,7 +166,7 @@ fi
 sleep 1
 
 echo "8. Comprobación"
-for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume /perfumeria-api/api/Demo /perfumeria-fotos/yara.webp; do
+for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume /perfumeria-api/api/Demo /perfumeria-fotos/yara-frasco.webp; do
   echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud$u) $u   (debe ser 200)"
 done
 echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud/perfumeria-api/api/Cliente) /perfumeria-api/api/Cliente   (debe ser 401)"

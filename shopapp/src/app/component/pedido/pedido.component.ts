@@ -1,5 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { formatCurrency } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   MatSnackBar,
   MatSnackBarRef,
@@ -7,7 +6,6 @@ import {
 } from '@angular/material/snack-bar';
 import { Concepto } from 'src/app/model/concepto';
 import { Perfume } from 'src/app/model/perfume';
-import { NgForm } from '@angular/forms';
 import { CarritoComprasService } from 'src/app/services/carrito-compras.service';
 import { Sesion } from 'src/app/model/sesion';
 import { mensajeError } from 'src/app/services/api.interceptor';
@@ -19,6 +17,8 @@ import { ivaIncluidoEnCentimos } from 'src/app/shared/iva';
 import { Demo } from 'src/app/model/demo';
 import { DemoService } from 'src/app/services/demo.service';
 import { Subscription } from 'rxjs';
+
+import { precio } from 'src/app/shared/precio.pipe';
 
 @Component({
   selector: 'app-pedido',
@@ -42,7 +42,6 @@ export class PedidoComponent implements OnInit, OnDestroy {
   private ultimoBorrado = 0;
   private avisoBorrado: MatSnackBarRef<TextOnlySnackBar>;
 
-  @ViewChild('txtCantidad') txtCantidad: NgForm;
 
   constructor(
     private snackBar: MatSnackBar,
@@ -90,8 +89,9 @@ export class PedidoComponent implements OnInit, OnDestroy {
       iva += ivaIncluidoEnCentimos(linea, this.lstPerfumes[i].iva);
     });
     this.total = total / 100;
-    this.ivaIncluido = iva / 100;
-    this.subtotalSinIva = (total - iva) / 100;
+    // En colones enteros se lee mejor, y la suma sigue dando el total
+    this.ivaIncluido = Math.round(iva / 100);
+    this.subtotalSinIva = this.total - this.ivaIncluido;
     // Sin la tasa de algún artículo es preferible no mostrar un desglose falso
     this.hayDesglose = this.lstPerfumes.every((p) => typeof p.iva === 'number');
   }
@@ -118,7 +118,6 @@ export class PedidoComponent implements OnInit, OnDestroy {
     const perfumes: Perfume[] = [];
     const conceptos: Concepto[] = [];
     const avisos: string[] = [];
-    const precio = (monto: number) => formatCurrency(monto, 'en-US', '₡', 'CRC');
 
     this.lstConceptos.forEach((concepto, i) => {
       const anterior = this.lstPerfumes[i];
@@ -200,24 +199,6 @@ export class PedidoComponent implements OnInit, OnDestroy {
     if (this.lstPerfumes[i].stock >= this.lstConceptos[i].cantidad) {
       this.lstConceptos[i].cantidad--;
       this.guardarCarrito();
-    } else {
-      this.showMessage(
-        'Solo hay disponibles ' +
-          this.lstPerfumes[i].stock +
-          ' perfumes ' +
-          this.lstPerfumes[i].nombre
-      );
-    }
-  }
-
-  actualizarLista(event: any, i: number) {
-    if (this.lstPerfumes[i].stock >= event.target.value) {
-      if (event.target.value >= 1) {
-        this.lstConceptos[i].cantidad = Math.floor(Number(event.target.value));
-        this.guardarCarrito();
-      } else {
-        this.showMessage('Debe ingresar una cantidad mayor a 0');
-      }
     } else {
       this.showMessage(
         'Solo hay disponibles ' +

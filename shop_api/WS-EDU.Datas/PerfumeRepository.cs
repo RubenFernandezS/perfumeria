@@ -8,7 +8,8 @@ namespace WS_EDU.Datas
     public class PerfumeRepository : IPerfumeRepository
     {
         private const string Publicas =
-            "id, nombre, marca, precioVenta, presentacion, descripcion, iva, genero, stock, rutaImagen, estado";
+            "id, nombre, marca, precioVenta, presentacion, descripcion, iva, genero, stock, rutaImagen, estado, " +
+            "familia, color, notasSalida, notasFondo";
 
         private readonly MySQLConfiguration _mysql;
 
@@ -111,8 +112,10 @@ namespace WS_EDU.Datas
                 throw new ReglaException("Ya existe un perfume con ese nombre");
 
             await db.ExecuteAsync(
-                @"INSERT INTO perfume (nombre, marca, precioVenta, precioCompra, presentacion, descripcion, iva, genero, stock, rutaImagen, estado)
-                  VALUES (@Nombre, @Marca, @PrecioVenta, @PrecioCompra, @Presentacion, @Descripcion, @Iva, @Genero, @Stock, @RutaImagen, @Estado)",
+                @"INSERT INTO perfume (nombre, marca, precioVenta, precioCompra, presentacion, descripcion, iva, genero, stock, rutaImagen, estado,
+                                       familia, color, notasSalida, notasFondo)
+                  VALUES (@Nombre, @Marca, @PrecioVenta, @PrecioCompra, @Presentacion, @Descripcion, @Iva, @Genero, @Stock, @RutaImagen, @Estado,
+                          @Familia, @Color, @NotasSalida, @NotasFondo)",
                 perfume);
         }
 
@@ -130,7 +133,8 @@ namespace WS_EDU.Datas
                 @"UPDATE perfume
                   SET nombre = @Nombre, marca = @Marca, precioVenta = @PrecioVenta, precioCompra = @PrecioCompra,
                       presentacion = @Presentacion, descripcion = @Descripcion, iva = @Iva, genero = @Genero,
-                      stock = @Stock, estado = @Estado, rutaImagen = COALESCE(@RutaImagen, rutaImagen)
+                      stock = @Stock, estado = @Estado, rutaImagen = COALESCE(@RutaImagen, rutaImagen),
+                      familia = @Familia, color = @Color, notasSalida = @NotasSalida, notasFondo = @NotasFondo
                   WHERE id = @Id", perfume, tx);
             var sobrante = perfume.RutaImagen == null ? null : await SinUso(db, tx, anterior);
             await tx.CommitAsync();

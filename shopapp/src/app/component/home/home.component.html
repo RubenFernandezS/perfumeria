@@ -1,307 +1,66 @@
-<div class="mt-2" *ngIf="loading">
-  <mat-progress-bar
-    class="progress-bar"
-    color="primary"
-    mode="indeterminate"
-    *ngIf="loading"
-  ></mat-progress-bar>
-</div>
+<main>
+  <section class="entrada">
+    <h1>Elija su perfume por cómo huele</h1>
+    <p *ngIf="perfumes.length">
+      {{ perfumes.length }} perfumes de {{ marcas.length }} marcas<ng-container *ngIf="familias.length">, reunidos por familia de olor</ng-container>.
+      El precio ya incluye el IVA.
+    </p>
+  </section>
 
-<aside
-  class="alert alert-info d-flex flex-wrap align-items-center justify-content-center gap-2 text-center py-2 mx-2 mt-2 mb-0"
-  aria-label="Probar la demostración"
-  *ngIf="ofrecerDemo | async"
->
-  <span>Pruebe la tienda como cliente o como administrador, sin registrarse.</span>
-  <a class="btn btn-primary btn-sm" routerLink="/login">Probar</a>
-</aside>
+  <section class="tiras" aria-label="Algunos perfumes" *ngIf="destacados.length">
+    <a
+      *ngFor="let perfume of destacados"
+      [routerLink]="['/perfume', perfume.id]"
+      [style.background]="perfume.color"
+      [attr.aria-label]="'Ver ' + perfume.nombre + ', ' + perfume.marca"
+    >
+      <span class="dato"><strong>{{ perfume.nombre }}</strong>{{ perfume.notasSalida }}</span>
+      <img [src]="perfume.rutaImagen" alt="" />
+    </a>
+  </section>
 
-<div class="container-alert">
-  <h1 class="alerta">
-    ⚠️ Página de pruebas — ningún pedido será procesado ni entregado
-  </h1>
-</div>
-
-<div class="text-center my-5" *ngIf="error" role="alert">
-  <p>{{ error }}</p>
-  <button type="button" class="btn btn-primary" (click)="getPerfumes()">Reintentar</button>
-</div>
-
-<div class="container-ls" *ngIf="!loading && !error">
-  <!-- Carousel -->
-  <div id="carousel" class="carousel slide" data-bs-ride="carousel">
-    <div class="carousel-indicators">
+  <section id="catalogo" class="filtros">
+    <h2>¿A qué quiere oler?</h2>
+    <div class="busqueda">
+      <label class="campo">
+        Buscar
+        <input class="caja" type="search" name="texto" placeholder="Perfume o marca" [(ngModel)]="texto" (ngModelChange)="filtrar()" />
+      </label>
+      <label class="campo">
+        Marca
+        <select class="caja" name="marca" [(ngModel)]="marca" (ngModelChange)="filtrar()">
+          <option value="">Todas</option>
+          <option *ngFor="let nombre of marcas" [value]="nombre">{{ nombre }}</option>
+        </select>
+      </label>
+    </div>
+    <div class="familias" role="group" aria-label="Familia de olor" *ngIf="familias.length">
+      <button type="button" [attr.aria-pressed]="!familia" (click)="elegirFamilia('')">
+        <strong>Todos</strong>los {{ perfumes.length }} perfumes
+      </button>
       <button
-        *ngFor="let imagen of imagenes; let i = index"
         type="button"
-        [attr.data-bs-target]="'#carousel'"
-        [attr.data-bs-slide-to]="i"
-        [class.active]="i === 0"
-        [attr.aria-current]="i === 0 ? 'true' : null"
-        [attr.aria-label]="'Slide ' + (i + 1)"
-      ></button>
-    </div>
-
-    <div class="carousel-inner">
-      <div
-        *ngFor="let imagen of imagenes; let i = index"
-        class="carousel-item"
-        [class.active]="i === 0"
+        *ngFor="let opcion of familias"
+        [attr.aria-pressed]="familia === opcion.nombre"
+        (click)="elegirFamilia(opcion.nombre)"
       >
-        <img [src]="imagen.url" class="d-block w-100" [alt]="imagen.titulo" />
-        <div class="carousel-caption d-none d-md-block">
-          <h5>{{ imagen.titulo }}</h5>
-          <p>{{ imagen.descripcion }}</p>
-        </div>
-      </div>
+        <strong>{{ opcion.nombre }}</strong>{{ opcion.pista }}
+      </button>
     </div>
+  </section>
 
-    <button
-      class="carousel-control-prev"
-      type="button"
-      data-bs-target="#carousel"
-      data-bs-slide="prev"
-    >
-      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-      <span class="visually-hidden">Anterior</span>
-    </button>
-    <button
-      class="carousel-control-next"
-      type="button"
-      data-bs-target="#carousel"
-      data-bs-slide="next"
-    >
-      <span class="carousel-control-next-icon" aria-hidden="true"></span>
-      <span class="visually-hidden">Siguiente</span>
-    </button>
-  </div>
+  <p class="mensaje" role="status" *ngIf="loading && !perfumes.length">Cargando los perfumes…</p>
+  <p class="mensaje" role="alert" *ngIf="error && !perfumes.length">
+    {{ error }} <button type="button" class="enlace" (click)="cargar()">Intentar de nuevo</button>
+  </p>
 
-  <!-- Contenido principal -->
-  <div class="row">
-    <!-- Sidebar de marcas -->
-    <div class="col-sm-12 col-md-2 d-none d-md-block sidebar">
-      <div class="sidebar-inner">
-        <h3 class="sidebar-title">Marcas</h3>
-        <hr class="sidebar-hr" />
-        <mat-radio-group
-          aria-label="Marcas"
-          class="radio-group"
-        >
-          <mat-radio-button
-            class="radio-button"
-            *ngFor="let marca of lstMarcas"
-            [value]="marca"
-            (change)="getListaFiltrada(marca)"
-          >
-            {{ marca }}
-          </mat-radio-button>
-        </mat-radio-group>
-      </div>
-    </div>
-
-    <!-- Catálogo -->
-    <div class="col-md-10 col-12">
-      <div class="toolbar row m-0 mt-3 align-items-center">
-        <!-- Buscador -->
-        <div class="col-12 col-sm-12 col-md-6 d-flex search-wrapper">
-          <input
-            type="text"
-            class="form-control search-input"
-            name="filterPerfumes"
-            placeholder="Buscar perfume o marca..."
-            aria-label="Buscar perfume o marca"
-            [(ngModel)]="filterPerfumes"
-            (input)="filteredPerfumes()"
-          />
-          <span class="ico-search">
-            <i class="fa-solid fa-magnifying-glass"></i>
-          </span>
-        </div>
-
-        <!-- Marcas en pantallas pequeñas, donde no cabe la barra lateral -->
-        <div class="col-12 col-md-3 mt-2">
-          <select
-            class="form-select d-md-none"
-            aria-label="Filtrar por marca"
-            #marcaMovil
-            (change)="getListaFiltrada(marcaMovil.value)"
-          >
-            <option *ngFor="let marca of lstMarcas" [value]="marca">{{ marca }}</option>
-          </select>
-        </div>
-
-        <!-- Botón carrito -->
-        <div class="col-12 col-sm-12 col-md-3 contenedor-notificacion">
-          <button class="btn btn-car" (click)="enviarDatosAFactura()">
-            <i class="fa-solid fa-cart-shopping me-2"></i>Mi Carrito
-          </button>
-          <div class="notificacion" *ngIf="sizeCar > 0">
-            <span class="text-notification">{{ sizeCar }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grid de perfumes -->
-      <div class="contenedor">
-        <div
-          class="perfume-card"
-          *ngFor="
-            let perfume of lstFiltrada
-              | paginate: { itemsPerPage: 14, currentPage: page }
-          "
-        >
-          <!-- Imagen -->
-          <div class="perfume-img-wrapper">
-            <img
-              [appFoto]="perfume.rutaImagen"
-              alt="{{ perfume.nombre }}"
-              class="perfume-img"
-              width="140"
-              height="160"
-              data-bs-toggle="modal"
-              data-bs-target="#detalles"
-              data-backdrop="static"
-              data-keyboard="false"
-              (click)="getPerfume(perfume)"
-            />
-          </div>
-
-          <!-- Info -->
-          <div class="perfume-info">
-            <p class="perfume-nombre">{{ perfume.nombre }}</p>
-            <p class="perfume-marca">{{ perfume.marca }}</p>
-            <p class="perfume-precio">
-              {{ perfume.precioVenta | currency: "CRC" : "₡" }}
-            </p>
-          </div>
-
-          <!-- Controles de cantidad -->
-          <div class="cantidad-wrapper">
-            <button
-              class="btn-qty btn-minus"
-              (click)="restarCantidad(perfume)"
-              [disabled]="cantidades[perfume.id] == 0"
-            >
-              −
-            </button>
-
-            <input
-              type="number"
-              class="txtCantidad"
-              aria-label="Cantidad a comprar"
-              (blur)="getCantidad($event, perfume)"
-              matTooltip="Cantidad a comprar"
-              [value]="cantidades[perfume.id]"
-            />
-
-            <button class="btn-qty btn-plus" (click)="addCantidad(perfume)">
-              +
-            </button>
-          </div>
-
-          <!-- Botón agregar al carrito -->
-          <button
-            class="btnCarrito"
-            matTooltip="Agregar al carrito"
-            (click)="addCar(perfume)"
-          >
-            <i class="fa-solid fa-cart-shopping"></i>
-            <span>Agregar</span>
-          </button>
-        </div>
-      </div>
-
-      <p class="text-center my-5" *ngIf="lstFiltrada.length === 0">
-        No hay perfumes que coincidan con la búsqueda.
-      </p>
-
-      <!-- Paginación -->
-      <div class="d-flex justify-content-center mt-4 mb-4">
-        <pagination-controls
-          (pageChange)="page = $event"
-          previousLabel="← Anterior"
-          nextLabel="Siguiente →"
-        ></pagination-controls>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal de detalles -->
-<div class="modal fade" id="detalles">
-  <div class="modal-dialog modal-sg">
-    <div class="modal-content modal-custom">
-      <div class="modal-header modal-header-custom">
-        <h3 class="modal-title-custom">
-          {{ perfume != null ? perfume.nombre : "" }}
-        </h3>
-        <button
-          class="btn-close-custom"
-          aria-label="Cerrar"
-          data-bs-dismiss="modal"
-          #btnClose
-          (click)="closeModal()"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div class="modal-body modal-body-custom">
-        <div class="modal-img-wrapper">
-          <img
-            [appFoto]="perfume?.rutaImagen"
-            alt="{{ perfume?.nombre }}"
-            class="modal-img"
-            width="200"
-            height="220"
-          />
-        </div>
-
-        <div class="modal-info">
-          <p class="modal-nombre">{{ perfume?.nombre }}</p>
-          <p class="modal-marca">{{ perfume?.marca }}</p>
-          <p class="modal-precio">
-            {{ perfume?.precioVenta | currency: "CRC" : "₡" }}
-            <small class="text-muted fw-normal fs-6">IVA incluido</small>
-          </p>
-        </div>
-
-        <div class="modal-descripcion-label">Descripción</div>
-        <p class="modal-descripcion">{{ perfume?.descripcion }}</p>
-
-        <!-- Controles de cantidad en modal -->
-        <div class="cantidad-wrapper mb-3">
-          <button
-            class="btn-qty btn-minus"
-            (click)="restarCantidad(perfume)"
-            [disabled]="cantidades[perfume?.id] == 0"
-          >
-            −
-          </button>
-
-          <input
-            type="number"
-            class="txtCantidad"
-            (blur)="getCantidad($event, perfume)"
-            matTooltip="Cantidad a comprar"
-            [value]="cantidades[perfume?.id]"
-          />
-
-          <button class="btn-qty btn-plus" (click)="addCantidad(perfume)">
-            +
-          </button>
-        </div>
-
-        <button
-          class="btnCarrito"
-          matTooltip="Agregar al carrito"
-          (click)="addCar(perfume)"
-          data-bs-dismiss="modal"
-        >
-          <i class="fa-solid fa-cart-shopping"></i>
-          <span>Agregar al Carrito</span>
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+  <section class="muro" aria-label="Perfumes" [class.recortado]="recortado" [style.--columnas]="columnas">
+    <app-celda-perfume *ngFor="let perfume of filtrados; trackBy: porId" [perfume]="perfume"></app-celda-perfume>
+  </section>
+  <p class="ver-todos" *ngIf="recortado">
+    <button type="button" class="pildora llena grande" (click)="verTodos()">Ver los {{ perfumes.length }} perfumes</button>
+  </p>
+  <p class="mensaje" role="status" *ngIf="perfumes.length && !filtrados.length">
+    Ningún perfume coincide. <button type="button" class="enlace" (click)="limpiar()">Quitar los filtros</button>
+  </p>
+</main>

@@ -1,0 +1,17 @@
+<a [routerLink]="['/perfume', perfume.id]">
+  <img [appFoto]="perfume.rutaImagen" alt="" />
+  <strong>{{ perfume.nombre }}</strong>
+  <span>{{ perfume.marca }}</span>
+</a>
+<div>
+  <strong>{{ perfume.precioVenta | precio }}</strong>
+  <button
+    type="button"
+    class="pildora"
+    [class.llena]="carrito.cantidades[perfume.id]"
+    [attr.aria-label]="(carrito.cantidades[perfume.id] ? 'Agregado: ' : 'Agregar al carrito: ') + perfume.nombre"
+    (click)="agregar()"
+  >
+    {{ carrito.cantidades[perfume.id] ? 'Agregado' : 'Agregar' }}
+  </button>
+</div>

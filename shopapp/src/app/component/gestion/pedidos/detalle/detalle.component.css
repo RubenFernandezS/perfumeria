@@ -1,13 +1,41 @@
-.title {
-    letter-spacing: 0.08em;
-    color: rgb(77, 77, 77) !important;
- 
+.cabecera {
+  padding-top: 24px;
 }
 
-/* Con menos relleno la tabla cabe sin deslizarla en celulares de 360 px */
-@media (max-width: 767.98px) {
-    th,
-    td {
-        padding-inline: 4px;
-    }
+h1 {
+  margin-top: 12px;
+}
+
+h1 + p {
+  margin-top: 8px;
+  font-size: 22px;
+}
+
+.nota {
+  max-width: 36em;
+  margin-top: 12px;
+}
+
+.precio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.precio .caja {
+  width: 124px;
+  background: transparent;
+}
+
+.vacio {
+  padding: 40px var(--margen);
+  font-size: 22px;
+}
+
+.campo {
+  flex: none;
+}
+
+.eliminar {
+  align-self: center;
 }

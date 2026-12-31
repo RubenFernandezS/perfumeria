@@ -1,12 +1,42 @@
 import { Injectable } from '@angular/core';
 import { Perfume } from '../model/perfume';
-import { BehaviorSubject, Observable } from 'rxjs';
 import { Concepto } from '../model/concepto';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CarritoComprasService {
+
+  /** Unidades de cada perfume que hay en el carrito. */
+  public cantidades: { [idPerfume: number]: number } = this.contar();
+
+  public get unidades(): number {
+    return Object.values(this.cantidades).reduce((suma, cantidad) => suma + cantidad, 0);
+  }
+
+  /** Deja esa cantidad del perfume, estuviera o no en el carrito. */
+  public poner(perfume: Perfume, cantidad: number) {
+    const { perfumes, conceptos } = this.leerCarrito();
+    const concepto: Concepto = {
+      idConcepto: 1,
+      idFactura: 1,
+      cantidad,
+      precioUnitario: perfume.precioVenta,
+      subtotal: perfume.precioVenta * cantidad,
+      idPerfume: perfume.id,
+      estado: 'Activo',
+    };
+    const i = conceptos.findIndex((c) => c.idPerfume === perfume.id);
+    const lugar = i < 0 ? conceptos.length : i;
+    perfumes[lugar] = perfume;
+    conceptos[lugar] = concepto;
+    this.insertarPerfumes(perfumes);
+    this.insertarConceptos(conceptos);
+  }
+
+  private contar(): { [idPerfume: number]: number } {
+    return Object.fromEntries(this.leerCarrito().conceptos.map((c) => [c.idPerfume, c.cantidad]));
+  }
 
   /**
    * Devuelve las dos listas emparejadas: mismo índice, mismo perfume.
@@ -41,6 +71,7 @@ export class CarritoComprasService {
 
   public insertarConceptos( conceptos: Concepto[] ){
     localStorage.setItem('conceptos', JSON.stringify(conceptos));
+    this.cantidades = Object.fromEntries(conceptos.map((c) => [c.idPerfume, c.cantidad]));
   }
 
   public insertarPerfumes( perfumes: Perfume[] ){
@@ -53,5 +84,6 @@ export class CarritoComprasService {
 
   public deleteConceptos(){
     localStorage.removeItem('conceptos');
+    this.cantidades = {};
   }
 }

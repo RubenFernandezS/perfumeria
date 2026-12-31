@@ -18,6 +18,16 @@ namespace WS_EDU.Model
         [Required, RegularExpression("Activo|Inactivo")] public string Estado { get; set; } = "Activo";
         /// <summary>La pone el servidor al subir la foto; lo que llegue del navegador se ignora.</summary>
         public string? RutaImagen { get; set; }
+
+        // El formulario manda "" cuando no se elige nada: se guarda como nulo
+        [RegularExpression("Fresco|Floral|Dulce|Especiado|Amaderado|Aromático")]
+        public string? Familia { get; set => field = SinVacio(value); }
+        [RegularExpression("^#[0-9a-fA-F]{6}$")]
+        public string? Color { get; set => field = SinVacio(value); }
+        [StringLength(150)] public string? NotasSalida { get; set => field = SinVacio(value); }
+        [StringLength(150)] public string? NotasFondo { get; set => field = SinVacio(value); }
+
+        private static string? SinVacio(string? valor) => string.IsNullOrWhiteSpace(valor) ? null : valor;
     }
 
     /// <summary>Lo que ve cualquier visitante: sin precio de compra.</summary>
@@ -34,5 +44,9 @@ namespace WS_EDU.Model
         public int Stock { get; set; }
         public string Estado { get; set; } = "";
         public string? RutaImagen { get; set; }
+        public string? Familia { get; set; }
+        public string? Color { get; set; }
+        public string? NotasSalida { get; set; }
+        public string? NotasFondo { get; set; }
     }
 }

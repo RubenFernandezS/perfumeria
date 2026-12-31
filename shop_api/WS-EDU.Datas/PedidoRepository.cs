@@ -7,7 +7,10 @@ namespace WS_EDU.Datas
 {
     public class PedidoRepository : IPedidoRepository
     {
-        private const string SelectPedido = "SELECT idFactura, idCliente, fecha, total, estado FROM pedido ";
+        // LEFT JOIN: un pedido no desaparece de la lista aunque falte su cliente
+        private const string SelectPedido =
+            "SELECT p.idFactura, p.idCliente, p.fecha, p.total, p.estado, CONCAT(c.nombre, ' ', c.apellido) AS nombreCliente " +
+            "FROM pedido p LEFT JOIN cliente c ON c.idcliente = p.idCliente ";
         private const string SelectConcepto =
             "SELECT idConcepto, idfactura, cantidad, precioUnitario, subtotal, idPerfume, estado, iva FROM concepto ";
 

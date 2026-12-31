@@ -1,313 +1,82 @@
-<div *ngIf="loading">
-  <mat-progress-bar
-    class="progress-bar"
-    color="accent"
-    mode="indeterminate"
-    *ngIf="loading"
-  ></mat-progress-bar>
-</div>
-
-<section id="clientes" *ngIf="!loading">
-  <div class="container">
-    <div class="row">
-      <div class="col-md-12">
-        <div class="card my-4">
-          <div class="card-header">
-            <h3><strong>Lista de Clientes</strong></h3>
-          </div>
-          <div class="card-body table-responsive">
-            <p class="alert alert-info" *ngIf="demo">En la demostración los clientes solo se pueden consultar.</p>
-            <table class="table table-secondary table-striped">
-              <thead class="thead-dark">
-                <tr>
-                  <th>#Id</th>
-                  <th>Nombre</th>
-                  <th>Apellido</th>
-                  <th>Email</th>
-                  <th>Teléfono</th>
-                  <th>Estado</th>
-                  <th>Rol</th>
-                  <th>Código Postal</th>
-                  <th>Provincia</th>
-                  <th>Cantón</th>
-                  <th>Distrito</th>
-                  <th>Detalles</th>
-                  <th class="text-end" *ngIf="!demo">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let client of lstClients; let i = index">
-                  <td>{{ client.idcliente }}</td>
-                  <td>{{ client.name }}</td>
-                  <td>{{ client.apellido }}</td>
-                  <td>{{ client.email }}</td>
-                  <td>{{ client.telefono }}</td>
-                  <td>{{ client.estado }}</td>
-                  <td>{{ client.rol }}</td>
-                  <td>{{ client.address?.codigoPostal }}</td>
-                  <td>{{ client.address?.provincia }}</td>
-                  <td>{{ client.address?.canton }}</td>
-                  <td>{{ client.address?.distrito }}</td>
-                  <td>{{ client.address?.detalles }}</td>
-
-                  <td class="text-end text-nowrap" *ngIf="!demo">
-                    <button type="button" class="btn btn-sm " aria-label="Editar cliente" data-bs-toggle="modal" data-bs-target="#editClient" (click)="getClient(client)"><i class="fa-solid fa-pen-to-square"></i></button>
-                    <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar cliente" (click)="deleteClient(client.idcliente)"><i class="fa-solid fa-trash"></i></button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+<main *ngIf="!client">
+  <div class="cabecera">
+    <div>
+      <h1>{{ datos.clientes ? datos.clientes.length + ' cuentas' : 'Cargando las cuentas…' }}</h1>
+      <app-aviso-gestion><ng-container *ngIf="demo">En la demostración solo se pueden consultar.</ng-container></app-aviso-gestion>
     </div>
   </div>
-</section>
+  <table class="tabla" *ngIf="datos.clientes?.length">
+    <thead>
+      <tr>
+        <th scope="col">Nombre</th>
+        <th scope="col">Correo</th>
+        <th scope="col">Teléfono</th>
+        <th scope="col">Dirección</th>
+        <th scope="col">Cédula</th>
+        <th scope="col">Tipo</th>
+        <th scope="col" *ngIf="!demo"><span class="solo-lector">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let cliente of datos.clientes">
+        <th scope="row"><strong>{{ cliente.name }} {{ cliente.apellido }}</strong></th>
+        <td class="correo">{{ cliente.email }}</td>
+        <td class="telefono">{{ cliente.telefono }}</td>
+        <td class="direccion">
+          <ng-container *ngIf="cliente.address as direccion">
+            {{ direccion.distrito }}, {{ direccion.canton }}, {{ direccion.provincia }}<br />
+            {{ direccion.detalles }}. Código postal {{ direccion.codigoPostal }}
+          </ng-container>
+        </td>
+        <td class="cedula">{{ cliente.idcliente }}</td>
+        <td class="tipo">{{ cliente.rol === 'admin' ? 'Administrador' : 'Cliente' }}<ng-container *ngIf="cliente.estado !== 'Activo'">, inactivo</ng-container></td>
+        <td class="acciones" *ngIf="!demo">
+          <button type="button" class="enlace" [attr.aria-label]="'Editar a ' + cliente.name" (click)="editar(cliente)">Editar</button>
+          <button type="button" class="enlace" [attr.aria-label]="'Eliminar a ' + cliente.name" (click)="eliminar(cliente)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</main>
 
-<!--Modal de Editar Clientes-->
-<div class="modal fade" id="editClient">
-  <div class="modal-dialog modal-sg">
-    <div class="modal-content">
-      <div class="modal-header text-bg-info text-center">
-        <h3>
-          {{ client == null ? "Agregar Cliente" : "Editando a " + client.name }}
-        </h3>
-        <button
-          class="btn-close"
-          aria-label="Cerrar"
-          data-bs-dismiss="modal"
-          #btnClose
-          (click)="cerrarModal()"
-        ></button>
-      </div>
-
-      <form
-        [formGroup]="clientForm"
-        class="d-block justify-content-center p-3"
-        (ngSubmit)="editClient()"
-      >
-        <mat-form-field class="input w-100">
-          <mat-label>Nombre</mat-label>
-          <input type="text" formControlName="nombre" matInput />
-          <div class="error">
-            <span
-              *ngIf="
-                clientForm.get('nombre')?.hasError('required') &&
-                clientForm.get('nombre')?.touched
-              "
-            >
-              Campo Obligatorio
-            </span>
-            <span *ngIf="clientForm.get('nombre')?.hasError('maxlength')">
-              Debe tener menos de <strong>80 caracteres</strong>
-            </span>
-          </div>
-        </mat-form-field>
-
-        <mat-form-field class="input w-100">
-          <mat-label>Apellidos</mat-label>
-          <input type="text" formControlName="apellido" matInput />
-          <div class="error">
-            <span
-              *ngIf="
-                clientForm.get('apellido')?.hasError('required') &&
-                clientForm.get('apellido')?.touched
-              "
-            >
-              Campo Obligatorio
-            </span>
-            <span *ngIf="clientForm.get('apellido')?.hasError('maxlength')">
-              Debe tener menos de <strong>80 caracteres</strong>
-            </span>
-          </div>
-        </mat-form-field>
-
-        <mat-form-field class="input w-100">
-          <mat-label>Teléfono</mat-label>
-          <input type="text" formControlName="telefono" matInput />
-          <div class="error">
-            <span
-              *ngIf="
-                clientForm.get('telefono')?.hasError('required') &&
-                clientForm.get('telefono')?.touched
-              "
-            >
-              requerido
-            </span>
-            <span *ngIf="clientForm.get('telefono')?.hasError('maxlength')">
-              Debe tener menos de <strong>10 caracteres</strong>
-            </span>
-          </div>
-        </mat-form-field>
-
-        <mat-form-field class="input w-100">
-          <mat-label>Email</mat-label>
-          <input type="email" formControlName="email" matInput />
-          <div class="error">
-            <span
-              *ngIf="
-                clientForm.get('email')?.hasError('required') &&
-                clientForm.get('email')?.touched
-              "
-            >
-              Campo Obligatorio
-            </span>
-            <span
-              *ngIf="
-                clientForm.get('email')?.hasError('email') &&
-                clientForm.get('email')?.touched
-              "
-            >
-              Formato no válido
-            </span>
-            <span *ngIf="clientForm.get('email')?.hasError('maxlength')">
-              Debe tener menos de <strong>100 caracteres</strong>
-            </span>
-          </div>
-        </mat-form-field>
-
-        <mat-form-field class="input w-100">
-          <mat-label>Contraseña nueva (vacía: no cambiarla)</mat-label>
-          <input
-            type="password"
-            autocomplete="new-password"
-            formControlName="contrasenia"
-            matInput
-          />
-          <div class="error">
-            <span *ngIf="clientForm.get('contrasenia')?.invalid">
-              Debe tener entre <strong>8 y 100 caracteres</strong>
-            </span>
-          </div>
-        </mat-form-field>
-
-        <mat-form-field class="input w-100">
-          <mat-label>Estado</mat-label>
-          <mat-select formControlName="estado">
-            <mat-option value="Activo">Activo</mat-option>
-            <mat-option value="Inactivo">Inactivo</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        <div>
-          <h2>Dirección</h2>
-        </div>
-        <hr />
-
-        <div class="d-flex justify-content-center">
-          <mat-form-field class="input w-50 me-2">
-            <mat-label>Código Postal</mat-label>
-            <input type="text" formControlName="codigoPostal" matInput />
-            <div class="error">
-              <span
-                *ngIf="
-                  clientForm.get('codigoPostal')?.hasError('required') &&
-                  clientForm.get('codigoPostal')?.touched
-                "
-              >
-                Campo Obligatorio
-              </span>
-              <span
-                *ngIf="clientForm.get('codigoPostal')?.hasError('maxlength')"
-              >
-                Debe tener menos de <strong>20 caracteres</strong>
-              </span>
-            </div>
-          </mat-form-field>
-
-          <mat-form-field class="input w-50 ms-2">
-            <mat-label>Provincia</mat-label>
-            <input type="text" formControlName="provincia" matInput />
-            <div class="error">
-              <span
-                *ngIf="
-                  clientForm.get('provincia')?.hasError('required') &&
-                  clientForm.get('provincia')?.touched
-                "
-              >
-                Campo Obligatorio
-              </span>
-              <span *ngIf="clientForm.get('provincia')?.hasError('maxlength')">
-                Debe tener menos de <strong>15 caracteres</strong>
-              </span>
-            </div>
-          </mat-form-field>
-        </div>
-
-        <div class="d-flex justify-content-center">
-          <mat-form-field class="input w-50 me-2">
-            <mat-label>Cantón</mat-label>
-            <input type="text" formControlName="canton" matInput />
-            <div class="error">
-              <span
-                *ngIf="
-                  clientForm.get('canton')?.hasError('required') &&
-                  clientForm.get('canton')?.touched
-                "
-              >
-                Campo Obligatorio
-              </span>
-              <span *ngIf="clientForm.get('canton')?.hasError('maxlength')">
-                Debe tener menos de <strong>20 caracteres</strong>
-              </span>
-            </div>
-          </mat-form-field>
-
-          <mat-form-field class="input w-50 ms-2">
-            <mat-label>Distrito</mat-label>
-            <input type="text" formControlName="distrito" matInput />
-            <div class="error">
-              <span
-                *ngIf="
-                  clientForm.get('distrito')?.hasError('required') &&
-                  clientForm.get('distrito')?.touched
-                "
-              >
-                Campo Obligatorio
-              </span>
-              <span *ngIf="clientForm.get('distrito')?.hasError('maxlength')">
-                Debe tener menos de <strong>20 caracteres</strong>
-              </span>
-            </div>
-          </mat-form-field>
-        </div>
-
-        <mat-form-field class="input w-100">
-          <mat-label>Detalles</mat-label>
-          <input type="text" formControlName="detalles" matInput />
-          <div class="error">
-            <span
-              *ngIf="
-                clientForm.get('detalles')?.hasError('required') &&
-                clientForm.get('detalles')?.touched
-              "
-            >
-              Campo Obligatorio
-            </span>
-            <span *ngIf="clientForm.get('detalles')?.hasError('maxlength')">
-              Debe tener menos de <strong>500 caracteres</strong>
-            </span>
-          </div>
-        </mat-form-field>
-
-        <div class="modal-footer d-flex justify-content-center">
-          <button
-            type="button"
-            class="btn btn-danger me-2"
-            data-bs-dismiss="modal"
-            (click)="cerrarModal()"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            class="btn btn-primary ms-2"
-            [disabled]="clientForm.invalid"
-          >
-            Guardar
-          </button>
-        </div>
-      </form>
+<main *ngIf="client">
+  <div class="cabecera">
+    <div>
+      <button type="button" class="enlace" (click)="client = null"><span aria-hidden="true">←</span> Volver a los clientes</button>
+      <h1>{{ client.name }} {{ client.apellido }}</h1>
     </div>
   </div>
-</div>
+  <form class="formulario datos-cliente" [formGroup]="clientForm" (ngSubmit)="guardar()">
+    <div class="grupo">
+      <label class="campo" *ngFor="let campo of campos">
+        {{ campo.etiqueta }}
+        <input class="caja" [type]="campo.tipo || 'text'" [formControlName]="campo.nombre" autocomplete="off" />
+        <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
+      </label>
+      <label class="campo">
+        Contraseña nueva; vacía, no cambia
+        <input class="caja" type="password" formControlName="contrasenia" autocomplete="new-password" />
+        <app-error-campo [control]="clientForm.get('contrasenia')"></app-error-campo>
+      </label>
+      <label class="campo">
+        Estado
+        <select class="caja" formControlName="estado">
+          <option>Activo</option>
+          <option>Inactivo</option>
+        </select>
+      </label>
+    </div>
+    <h2>Dirección de entrega</h2>
+    <div class="grupo">
+      <label class="campo" *ngFor="let campo of camposDireccion">
+        {{ campo.etiqueta }}
+        <input class="caja" type="text" [formControlName]="campo.nombre" autocomplete="off" />
+        <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
+      </label>
+    </div>
+    <div class="acciones">
+      <button type="submit" class="pildora llena grande" [disabled]="clientForm.invalid || guardando">Guardar cambios</button>
+      <button type="button" class="enlace" (click)="client = null">Cancelar</button>
+    </div>
+  </form>
+</main>

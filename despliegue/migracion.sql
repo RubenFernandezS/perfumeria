@@ -43,33 +43,40 @@ ALTER TABLE concepto MODIFY iva decimal(3,2) NOT NULL DEFAULT 0;
 --    mayúsculas y los acentos distinguen un archivo de otro.
 UPDATE perfume p
 JOIN (
-  SELECT 'imagenes%2FAcqua-di-Gio-Giorgio-Armani.jpg' AS objeto, 'acqua-di-gio-giorgio-armani.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FEros%20Eau%20de%20Parfum%20Versace.png' AS objeto, 'eros-eau-de-parfum-versace.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FVoyage.jpeg' AS objeto, 'voyage.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FAcqua%20Di%20Gio%20Parfam.jpeg' AS objeto, 'acqua-di-gio-parfam.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2F212%20VIP%20Black.jpeg' AS objeto, '212-vip-black.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FClub%20de%20Nuit%20Intense%20Man.png' AS objeto, 'club-de-nuit-intense-man.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FHalloween%20Man%20X.png' AS objeto, 'halloween-man-x.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FL%27Imperatrice%203.png' AS objeto, 'limperatrice-3.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FS%C3%AC%20Passione%20Giorgio%20Armani.png' AS objeto, 'si-passione-giorgio-armani.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FLe%20Beau%20Le%20Parfum%20Jean%20Paul%20Gaultier.png' AS objeto, 'le-beau-le-parfum-jean-paul-gaultier.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FLa%20Belle%20Jean%20Paul%20Gaultier.png' AS objeto, 'la-belle-jean-paul-gaultier.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FEros%20Flame%20Versace.png' AS objeto, 'eros-flame-versace.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FToy%202%20Bubble%20Gum.png' AS objeto, 'toy-2-bubble-gum.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FTonkaColaMancera.jpg' AS objeto, 'tonkacolamancera.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FBade''e%20Al%20Oud%20Oud%20For%20Glory.webp' AS objeto, 'badee-al-oud-oud-for-glory.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2Fsallion53.jpg' AS objeto, 'sallion53.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FDevotion.webp' AS objeto, 'devotion.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FYara.jpeg' AS objeto, 'yara.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FLe%20Male%20Elixir.webp' AS objeto, 'le-male-elixir.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2F9%20pm.jpeg' AS objeto, '9-pm.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FVery%20Good%20Girl%20Glam.jpeg' AS objeto, 'very-good-girl-glam.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FCloud.jpeg' AS objeto, 'cloud.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FGood%20Girl%20L%C3%A9g%C3%A8re.jpeg' AS objeto, 'good-girl-legere.webp' AS archivo UNION ALL
-  SELECT 'imagenes%2FStronger%20With%20You%20Intensely.jpeg' AS objeto, 'stronger-with-you-intensely.webp' AS archivo
+  SELECT 'imagenes%2FAcqua-di-Gio-Giorgio-Armani.jpg' AS objeto, 'acqua-di-gio-giorgio-armani-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FEros%20Eau%20de%20Parfum%20Versace.png' AS objeto, 'eros-eau-de-parfum-versace-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FVoyage.jpeg' AS objeto, 'voyage-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FAcqua%20Di%20Gio%20Parfam.jpeg' AS objeto, 'acqua-di-gio-parfam-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2F212%20VIP%20Black.jpeg' AS objeto, '212-vip-black-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FClub%20de%20Nuit%20Intense%20Man.png' AS objeto, 'club-de-nuit-intense-man-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FHalloween%20Man%20X.png' AS objeto, 'halloween-man-x-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FL%27Imperatrice%203.png' AS objeto, 'limperatrice-3-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FS%C3%AC%20Passione%20Giorgio%20Armani.png' AS objeto, 'si-passione-giorgio-armani-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FLe%20Beau%20Le%20Parfum%20Jean%20Paul%20Gaultier.png' AS objeto, 'le-beau-le-parfum-jean-paul-gaultier-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FLa%20Belle%20Jean%20Paul%20Gaultier.png' AS objeto, 'la-belle-jean-paul-gaultier-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FEros%20Flame%20Versace.png' AS objeto, 'eros-flame-versace-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FToy%202%20Bubble%20Gum.png' AS objeto, 'toy-2-bubble-gum-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FTonkaColaMancera.jpg' AS objeto, 'tonkacolamancera-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FBade''e%20Al%20Oud%20Oud%20For%20Glory.webp' AS objeto, 'badee-al-oud-oud-for-glory-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2Fsallion53.jpg' AS objeto, 'sallion53-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FDevotion.webp' AS objeto, 'devotion-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FYara.jpeg' AS objeto, 'yara-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FLe%20Male%20Elixir.webp' AS objeto, 'le-male-elixir-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2F9%20pm.jpeg' AS objeto, '9-pm-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FVery%20Good%20Girl%20Glam.jpeg' AS objeto, 'very-good-girl-glam-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FCloud.jpeg' AS objeto, 'cloud-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FGood%20Girl%20L%C3%A9g%C3%A8re.jpeg' AS objeto, 'good-girl-legere-frasco.webp' AS archivo UNION ALL
+  SELECT 'imagenes%2FStronger%20With%20You%20Intensely.jpeg' AS objeto, 'stronger-with-you-intensely-frasco.webp' AS archivo
 ) f ON LOCATE(CAST(CONCAT('/o/', f.objeto, '?') AS BINARY), CAST(p.rutaImagen AS BINARY)) > 0
 SET p.rutaImagen = CONCAT('/perfumeria-fotos/', f.archivo)
 WHERE p.rutaImagen LIKE 'https://firebasestorage.googleapis.com/%';
 
 -- 6. Precio mal digitado. Solo se corrige ese valor: un cambio posterior no se pisa.
 UPDATE perfume SET precioVenta = 27000 WHERE nombre = 'Halloween Man X' AND precioVenta = 422000;
+
+-- 7. Familia olfativa, color y notas de cada perfume. Admiten nulo: los que ya existen quedan sin ellos.
+SET @sql = IF((SELECT COUNT(*) FROM information_schema.columns
+               WHERE table_schema = DATABASE() AND table_name = 'perfume' AND column_name = 'familia') = 0,
+              'ALTER TABLE perfume ADD familia varchar(20) NULL, ADD color char(7) NULL, ADD notasSalida varchar(150) NULL, ADD notasFondo varchar(150) NULL',
+              'DO 0');
+PREPARE paso FROM @sql; EXECUTE paso; DEALLOCATE PREPARE paso;

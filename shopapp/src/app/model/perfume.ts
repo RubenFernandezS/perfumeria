@@ -11,4 +11,9 @@ export interface Perfume {
   stock: number;
   estado: string;
   rutaImagen: string;
+  familia?: string;
+  /** Fondo sobre el que se muestra, como "#9cd2de". */
+  color?: string;
+  notasSalida?: string;
+  notasFondo?: string;
 }

@@ -73,8 +73,10 @@ namespace WS_EDU.Datas
                   VALUES (@Idcliente, @Nombre, @Apellido, @Email, @Contrasenia, @Telefono, @IdAddress, @Estado, @Rol)",
                 datos.Clientes, tx);
             await db.ExecuteAsync(
-                @"INSERT INTO perfume (id, nombre, marca, precioVenta, precioCompra, presentacion, descripcion, iva, genero, stock, rutaImagen, estado)
-                  VALUES (@Id, @Nombre, @Marca, @PrecioVenta, @PrecioCompra, @Presentacion, @Descripcion, @Iva, @Genero, @Stock, @RutaImagen, @Estado)",
+                @"INSERT INTO perfume (id, nombre, marca, precioVenta, precioCompra, presentacion, descripcion, iva, genero, stock, rutaImagen, estado,
+                                       familia, color, notasSalida, notasFondo)
+                  VALUES (@Id, @Nombre, @Marca, @PrecioVenta, @PrecioCompra, @Presentacion, @Descripcion, @Iva, @Genero, @Stock, @RutaImagen, @Estado,
+                          @Familia, @Color, @NotasSalida, @NotasFondo)",
                 datos.Perfumes, tx);
             await db.ExecuteAsync(
                 @"INSERT INTO pedido (idFactura, idCliente, fecha, total, estado)

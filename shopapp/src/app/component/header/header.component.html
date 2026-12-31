@@ -1,58 +1,18 @@
-<nav class="navbar navbar-expand-sm navbar-dark gris p-0">
-  <div class="container-fluid">
-    <a routerLink="/" class="navbar-brand logo-name">
-      <img class="logo" src="assets/icon/logo1.png" alt="" /> Perfumería</a
-    >
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarCollapse"
-      aria-controls="navbarCollapse"
-      aria-expanded="false"
-      aria-label="Abrir menú"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-  </div>
-  <div class="collapse navbar-collapse" id="navbarCollapse">
-    <ul class="navbar-nav">
-      <li class="nav-item px-2">
-        <a routerLink="/" class="nav-link active">Inicio</a>
-      </li>
-      <li class="nav-item px-2" *ngIf="client?.rol === 'admin'">
-        <a routerLink="/gestion" class="nav-link active">Gestionar</a>
-      </li>
-      <li class="nav-item dropdown me-5">
-        <a
-          href="#"
-          class="nav-link dropdown-toggle"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          <i class="fa-solid fa-user"></i
-          >{{ client != null ? client.name : "Iniciar Sesión" }}
-        </a>
-        <ul class="dropdown-menu">
-          <li>
-            <a
-              routerLink="/login"
-              class="dropdown-item"
-              *ngIf="client == null"
-            >
-              <i class="fas fa-cog"></i> Iniciar Sesión
-            </a>
-            <button
-              type="button"
-              class="dropdown-item"
-              (click)="logout()"
-              *ngIf="client != null"
-            >
-              <i class="fas fa-cog"></i> Cerrar Sesión
-            </button>
-          </li>
-        </ul>
-      </li>
-    </ul>
-  </div>
-</nav>
+<div class="barra" *ngIf="demo">
+  <span *ngIf="!enGestion">Tienda de demostración. Ningún pedido se cobra ni se entrega.</span>
+  <span *ngIf="enGestion">Tienda de demostración. Los cambios que haga se borran cada {{ demo.horasReinicio }} horas.</span>
+  <a routerLink="/login" *ngIf="sesionLista && !client">Entrar como cliente o administrador</a>
+</div>
+<header>
+  <a routerLink="/" class="marca" aria-label="Perfumería, ir a la portada"><app-logo></app-logo>Perfumería</a>
+  <nav aria-label="Principal">
+    <span class="nombre" *ngIf="client">{{ client.name }}</span>
+    <a routerLink="/" fragment="catalogo" class="solo-ancho" *ngIf="!enGestion">Catálogo</a>
+    <a routerLink="/" *ngIf="enGestion">Ver la tienda</a>
+    <a routerLink="/gestion" *ngIf="!enGestion && client?.rol === 'admin'">Gestión</a>
+    <!-- En el celular ya está en la barra de la demostración -->
+    <a routerLink="/login" [class.solo-ancho]="demo" *ngIf="sesionLista && !client">Entrar</a>
+    <button type="button" class="enlace" *ngIf="client" (click)="logout()">Salir</button>
+    <a routerLink="/pedido" class="pildora" *ngIf="!enGestion">Carrito: {{ carrito.unidades }}</a>
+  </nav>
+</header>

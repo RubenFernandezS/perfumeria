@@ -1,13 +1,111 @@
-mat-form-field {
-    margin: 2px 0;
-}
-.card {
-    box-shadow: 5px 5px 10px 3px rgba(0, 0, 0, 0.5);
-}
-
-.error {
-    color: #b3261e !important;
-    margin-top: -20px !important;
-    font-size: 12px !important;
+.tabla tbody th {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0;
+  line-height: 1.25;
 }
 
+th strong {
+  font-size: 21px;
+}
+
+.foto {
+  flex: none;
+  padding-top: 8px;
+  background: var(--rosado);
+}
+
+.foto img {
+  width: 112px;
+  height: 76px;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.genero::first-letter {
+  text-transform: uppercase;
+}
+
+.pocas {
+  font-weight: 600;
+}
+
+.editar a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+@media (max-width: 900px) {
+  .solo-ancho {
+    display: none;
+  }
+
+  .tabla tbody tr {
+    grid-template-columns: 88px auto 1fr auto;
+    grid-template-areas: "foto nombre nombre editar" "foto precio quedan editar";
+    column-gap: 14px;
+    padding-right: var(--margen);
+  }
+
+  .tabla tbody th {
+    display: contents;
+  }
+
+  .foto {
+    grid-area: foto;
+    display: flex;
+    align-items: flex-end;
+    min-height: 112px;
+  }
+
+  .foto img {
+    width: 88px;
+    height: 100px;
+  }
+
+  th > span:last-child {
+    grid-area: nombre;
+    align-self: end;
+    padding-top: 12px;
+  }
+
+  .tabla .precio {
+    grid-area: precio;
+    padding-bottom: 12px;
+  }
+
+  .precio::after {
+    content: ",";
+  }
+
+  .tabla .quedan {
+    grid-area: quedan;
+    margin-left: -9px;
+    text-align: left;
+  }
+
+  .quedan::before {
+    content: "quedan ";
+  }
+
+  .tabla .editar {
+    grid-area: editar;
+    align-self: center;
+  }
+}
+
+@media (max-width: 350px) {
+  .tabla tbody tr {
+    grid-template-columns: 72px auto 1fr auto;
+    column-gap: 8px;
+  }
+
+  .foto img {
+    width: 72px;
+  }
+
+  .tabla .quedan {
+    margin-left: -3px;
+  }
+}
