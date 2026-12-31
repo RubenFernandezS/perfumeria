@@ -32,3 +32,6 @@ TestResults/
 *.mdf
 *.ldf
 *.ndf
+
+# Fotos subidas en desarrollo
+WS-EDU/fotos/

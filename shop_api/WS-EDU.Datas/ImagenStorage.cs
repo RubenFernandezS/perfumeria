@@ -1,31 +1,31 @@
-using Firebase.Auth;
-using Firebase.Storage;
 using WS_EDU.Model;
 
 namespace WS_EDU.Datas
 {
-    /// <summary>Se llena desde la configuración (sección Firebase), nunca desde el código.</summary>
-    public class FirebaseOpciones
+    /// <summary>Se llena desde la configuración (sección Fotos).</summary>
+    public class FotosOpciones
     {
-        public string? ApiKey { get; set; }
-        public string? Bucket { get; set; }
-        public string? Email { get; set; }
-        public string? Password { get; set; }
+        /// <summary>Carpeta del disco donde se guardan.</summary>
+        public string? Carpeta { get; set; }
 
-        public bool Completa => new[] { ApiKey, Bucket, Email, Password }.All(v => !string.IsNullOrWhiteSpace(v));
+        /// <summary>Prefijo público que se antepone al nombre; termina en "/".</summary>
+        public string? Ruta { get; set; }
+
+        public bool Completa => !string.IsNullOrWhiteSpace(Carpeta) && Ruta?.EndsWith('/') == true;
     }
 
     public interface IImagenStorage
     {
         Task<string> Subir(Foto foto);
+        void Borrar(string? ruta);
     }
 
     public class ImagenStorage : IImagenStorage
     {
         private const int MaximoBytes = 5 * 1024 * 1024;
-        private readonly FirebaseOpciones _opciones;
+        private readonly FotosOpciones _opciones;
 
-        public ImagenStorage(FirebaseOpciones opciones)
+        public ImagenStorage(FotosOpciones opciones)
         {
             _opciones = opciones;
         }
@@ -38,19 +38,47 @@ namespace WS_EDU.Datas
             if (!_opciones.Completa)
                 throw new ReglaException("La subida de imágenes no está configurada en el servidor");
 
-            var auth = await new FirebaseAuthProvider(new FirebaseConfig(_opciones.ApiKey))
-                .SignInWithEmailAndPasswordAsync(_opciones.Email, _opciones.Password);
-
-            using var stream = new MemoryStream(bytes);
             // Nombre propio: el del navegador podría reemplazar la foto de otro perfume
-            return await new FirebaseStorage(_opciones.Bucket, new FirebaseStorageOptions
+            var nombre = $"{Guid.NewGuid():N}.{extension}";
+            // Se escribe aparte y luego se mueve: nunca se sirve un archivo a medias
+            var temporal = Path.Combine(_opciones.Carpeta!, $".{nombre}.tmp");
+            try
             {
-                AuthTokenAsyncFactory = () => Task.FromResult(auth.FirebaseToken),
-                ThrowOnCancel = true
-            })
-                .Child("imagenes")
-                .Child($"{Guid.NewGuid():N}.{extension}")
-                .PutAsync(stream);
+                await File.WriteAllBytesAsync(temporal, bytes);
+                File.Move(temporal, Path.Combine(_opciones.Carpeta!, nombre));
+            }
+            catch
+            {
+                BorrarSinError(temporal);
+                throw;
+            }
+            return _opciones.Ruta + nombre;
+        }
+
+        /// <summary>Solo borra fotos propias; las rutas de otro origen se ignoran.</summary>
+        public void Borrar(string? ruta)
+        {
+            if (!_opciones.Completa || ruta == null || !ruta.StartsWith(_opciones.Ruta!, StringComparison.Ordinal))
+                return;
+
+            var nombre = ruta[_opciones.Ruta!.Length..];
+            // Solo un nombre suelto: una ruta manipulada no puede salir de la carpeta
+            if (nombre.Length == 0 || nombre.Contains("..") || nombre.Contains('\\') || Path.GetFileName(nombre) != nombre)
+                return;
+
+            BorrarSinError(Path.Combine(_opciones.Carpeta!, nombre));
+        }
+
+        /// <summary>Una foto que sobra en el disco no debe hacer fallar la operación.</summary>
+        private static void BorrarSinError(string archivo)
+        {
+            try
+            {
+                File.Delete(archivo);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
         }
 
         private static byte[] Decodificar(string texto)

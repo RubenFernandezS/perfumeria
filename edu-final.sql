@@ -72,6 +72,7 @@ CREATE TABLE `concepto` (
   `subtotal` decimal(10,2) NOT NULL,
   `idPerfume` int NOT NULL,
   `estado` varchar(10) NOT NULL,
+  `iva` decimal(3,2) NOT NULL DEFAULT 0,
   PRIMARY KEY (`idConcepto`),
   KEY `idPerfume_idx` (`idPerfume`),
   KEY `idFactura_idx` (`idfactura`),

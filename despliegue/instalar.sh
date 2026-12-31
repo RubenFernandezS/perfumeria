@@ -1,6 +1,6 @@
 #!/bin/bash
 # Instala o actualiza la perfumería en ferseg.cloud/perfumeria
-# Uso, como root y con los dos .tar.gz en la misma carpeta:  bash instalar.sh
+# Uso, como root y con los tres .tar.gz en la misma carpeta:  bash instalar.sh
 # Los .tar.gz se generan con empaquetar.sh. No toca las otras aplicaciones del servidor.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 ENV=/etc/perfumeria-api.env
 API=/opt/perfumeria-api            # fuera de /var/www: nginx no puede publicarla
 APP=/var/www/perfumeria
+FOTOS=/var/lib/perfumeria-fotos    # fuera de lo que se reemplaza: una actualización no las toca
 SERVICIO=perfumeria-api
 UNIDAD=/etc/systemd/system/$SERVICIO.service
 LIMITE=/etc/nginx/conf.d/perfumeria-limite.conf
@@ -15,7 +16,7 @@ CONF=$(readlink -f /etc/nginx/sites-enabled/ferseg.conf)
 R=/root/respaldo-perfumeria/$(date +%Y%m%d-%H%M%S)
 
 [ "$(id -u)" = 0 ] || { echo "Ejecútelo como root"; exit 1; }
-for f in perfumeria-api.tar.gz perfumeria-app.tar.gz nginx-perfumeria.py migracion.sql "$CONF" $APP/index.html; do
+for f in perfumeria-api.tar.gz perfumeria-app.tar.gz perfumeria-fotos.tar.gz nginx-perfumeria.py migracion.sql "$CONF" $APP/index.html; do
   [ -f "$f" ] || { echo "Falta $f"; exit 1; }
 done
 
@@ -60,16 +61,20 @@ DOTNET_gcServer=0
 Cookie__Ruta=/perfumeria-api
 DataProtection__Ruta=/var/lib/perfumeria-api
 ConnectionStrings__MySqlConnection="server=localhost;port=3306;database=edu;user=perfumeria;password=$CLAVE"
-# Para subir fotos: complete los cuatro datos, quite los # y reinicie con  systemctl restart perfumeria-api
-#Firebase__ApiKey=
-#Firebase__Bucket=
-#Firebase__Email=
-#Firebase__Password=""
 TXT
   )
 fi
 
-echo "4. API"
+echo "4. Fotos"
+# La API escribe por el grupo; nginx solo lee. El grupo se hereda a los archivos nuevos (2775)
+getent group perfumeria-fotos >/dev/null || groupadd --system perfumeria-fotos
+mkdir -p $FOTOS
+chown root:perfumeria-fotos $FOTOS; chmod 2775 $FOTOS
+# Solo entran las fotos iniciales que falten: las que ya existen no se pisan
+tar xzf perfumeria-fotos.tar.gz -C $FOTOS --skip-old-files --no-same-owner
+find $FOTOS -maxdepth 1 -type f -exec chmod 644 {} +
+
+echo "5. API"
 rm -rf $API.nueva; mkdir -p $API.nueva
 tar xzf perfumeria-api.tar.gz -C $API.nueva --no-same-owner
 chown -R root:root $API.nueva; chmod -R u=rwX,go=rX $API.nueva; chmod 755 $API.nueva/WS-EDU
@@ -84,6 +89,9 @@ After=network.target mysql.service
 WorkingDirectory=/opt/perfumeria-api
 ExecStart=/opt/perfumeria-api/WS-EDU
 EnvironmentFile=/etc/perfumeria-api.env
+# Aquí y no en el .env: así una actualización también las recibe
+Environment=Fotos__Carpeta=/var/lib/perfumeria-fotos
+Environment=Fotos__Ruta=/perfumeria-fotos/
 Restart=always
 RestartSec=5
 # Usuario temporal sin privilegios, en lugar de root
@@ -91,6 +99,10 @@ DynamicUser=yes
 # /var/lib/perfumeria-api: llaves de las sesiones
 StateDirectory=perfumeria-api
 StateDirectoryMode=0700
+# Fotos subidas: el usuario temporal escribe por el grupo, y nginx puede leer lo que crea
+SupplementaryGroups=perfumeria-fotos
+ReadWritePaths=/var/lib/perfumeria-fotos
+UMask=0022
 ProtectHome=yes
 PrivateDevices=yes
 
@@ -123,14 +135,14 @@ if [ -z "$LISTA" ]; then
 fi
 echo "   La API responde"
 
-echo "5. Página"
+echo "6. Página"
 rm -rf $APP.nueva; mkdir -p $APP.nueva
 tar xzf perfumeria-app.tar.gz -C $APP.nueva --no-same-owner
 chown -R root:root $APP.nueva; chmod -R u=rwX,go=rX $APP.nueva
 mv $APP "$R/app"   # incluye la API vieja, que estaba dentro
 mv $APP.nueva $APP
 
-echo "6. nginx"
+echo "7. nginx"
 echo 'limit_req_zone $binary_remote_addr zone=perfumeria:10m rate=10r/s;' > $LIMITE
 if python3 nginx-perfumeria.py "$CONF" && nginx -t; then
   systemctl reload nginx
@@ -142,8 +154,8 @@ else
 fi
 sleep 1
 
-echo "7. Comprobación"
-for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume; do
+echo "8. Comprobación"
+for u in / /pos/ /perfumeria/ /perfumeria-api/api/Perfume /perfumeria-fotos/yara.webp; do
   echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud$u) $u   (debe ser 200)"
 done
 echo "   $(curl -s -m 15 -o /dev/null -w '%{http_code}' https://ferseg.cloud/perfumeria-api/api/Cliente) /perfumeria-api/api/Cliente   (debe ser 401)"

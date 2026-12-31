@@ -22,23 +22,28 @@
     <div class="d-flex justify-content-between">
       <div class="datepicker-container my-3 me-2">
         <mat-form-field>
-          <mat-label>
-            <input
-              matInput
-              formControlName="fecha"
-              type="text"
-              [matDatepicker]="calendar"
-              (click)="calendar.open()"
-            />
-          </mat-label>
+          <mat-label>Fecha</mat-label>
+          <input
+            matInput
+            formControlName="fecha"
+            type="text"
+            [matDatepicker]="calendar"
+          />
 
-          <mat-hint>MM/DD/YYYY</mat-hint>
+          <mat-hint>DD/MM/AAAA</mat-hint>
 
           <mat-datepicker-toggle matIconSuffix [for]="calendar">
             <mat-icon>calendar_today</mat-icon>
           </mat-datepicker-toggle>
 
           <mat-datepicker #calendar></mat-datepicker>
+
+          <mat-error *ngIf="pedidoForm.get('fecha').hasError('matDatepickerParse')">
+            Fecha no válida
+          </mat-error>
+          <mat-error *ngIf="!pedidoForm.get('fecha').hasError('matDatepickerParse')">
+            La fecha es requerida
+          </mat-error>
         </mat-form-field>
       </div>
 
@@ -57,6 +62,7 @@
       <mat-form-field class="input">
         <mat-label>Total</mat-label>
         <input type="number" [value]="pedido.total" readonly matInput />
+        <mat-hint>IVA incluido: {{ pedido.ivaIncluido | currency: "CRC" : "₡" }}</mat-hint>
       </mat-form-field>
     </div>
 

@@ -5,6 +5,7 @@ export interface Pedido {
     idCliente: number;
     fecha: Date;
     total: number;
+    ivaIncluido: number;
     estado: string;
     lstConceptos: Concepto[];
 }

@@ -43,16 +43,10 @@ export class HomeComponent implements OnInit {
   ngOnInit() {
     this.getPerfumes();
 
-    this.carrito.obtenerPerfumes != null
-      ? (this.lstPerfumesFactura = this.carrito.obtenerPerfumes)
-      : [];
-    this.carrito.obtenerConceptos != null
-      ? (this.lstConceptos = this.carrito.obtenerConceptos)
-      : [];
-
-    if (this.lstPerfumesFactura != null) {
-      this.sizeCar = this.lstPerfumesFactura.length;
-    }
+    const { perfumes, conceptos } = this.carrito.leerCarrito();
+    this.lstPerfumesFactura = perfumes;
+    this.lstConceptos = conceptos;
+    this.sizeCar = perfumes.length;
   }
 
   getPerfumes() {

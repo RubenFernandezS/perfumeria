@@ -64,8 +64,13 @@ export class ClienteService {
       .pipe(tap((sesion) => this.clientSubject.next(sesion)));
   }
 
-  logout() {
+  /** Para cuando el servidor ya no reconoce la sesión y no hay nada que cerrar allá. */
+  olvidarSesion() {
     this.clientSubject.next(null);
+  }
+
+  logout() {
+    this.olvidarSesion();
     this.http.post(`${this.url}/Cliente/logout`, {}).subscribe({ error: () => {} });
   }
 }

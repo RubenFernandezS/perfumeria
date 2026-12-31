@@ -1,5 +1,5 @@
 #!/bin/bash
-# Genera perfumeria-api.tar.gz y perfumeria-app.tar.gz para instalar.sh
+# Genera perfumeria-api.tar.gz, perfumeria-app.tar.gz y perfumeria-fotos.tar.gz para instalar.sh
 # Uso, en Git Bash o Linux:  bash despliegue/empaquetar.sh <carpeta de salida>
 set -euo pipefail
 [ $# = 1 ] || { echo "Falta la carpeta de salida"; exit 1; }
@@ -19,5 +19,7 @@ MSYS_NO_PATHCONV=1 npx ng build --configuration production --base-href /perfumer
 
 tar czf "$SALIDA/perfumeria-api.tar.gz" -C "$TMP/api" .
 tar czf "$SALIDA/perfumeria-app.tar.gz" -C "$RAIZ/shopapp/dist/shop-app" .
+# Sin la entrada de la carpeta: al extraer no cambia los permisos de la del servidor
+(cd "$RAIZ/despliegue/fotos" && tar czf "$SALIDA/perfumeria-fotos.tar.gz" *.webp)
 cp "$RAIZ/despliegue/"{instalar.sh,nginx-perfumeria.py,migracion.sql} "$SALIDA/"
 ls -lh "$SALIDA"

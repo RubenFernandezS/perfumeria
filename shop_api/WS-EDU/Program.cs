@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.FileProviders;
 using WS_EDU;
 using WS_EDU.Datas;
 using WS_EDU.Model;
@@ -28,7 +29,10 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton(mysql);
-builder.Services.AddSingleton(builder.Configuration.GetSection("Firebase").Get<FirebaseOpciones>() ?? new FirebaseOpciones());
+var fotos = builder.Configuration.GetSection("Fotos").Get<FotosOpciones>() ?? new FotosOpciones();
+if (!string.IsNullOrWhiteSpace(fotos.Carpeta))
+    fotos.Carpeta = Path.GetFullPath(fotos.Carpeta, builder.Environment.ContentRootPath);
+builder.Services.AddSingleton(fotos);
 builder.Services.AddScoped<IPerfumeRepository, PerfumeRepository>();
 builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
@@ -101,6 +105,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
     app.UseCors();
+    // En producción las fotos las sirve nginx
+    if (!string.IsNullOrWhiteSpace(fotos.Carpeta))
+    {
+        Directory.CreateDirectory(fotos.Carpeta);
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(fotos.Carpeta),
+            RequestPath = "/perfumeria-fotos"
+        });
+    }
 }
 
 app.UseRateLimiter();

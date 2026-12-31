@@ -1,8 +1,10 @@
 <app-header></app-header>
 
-<router-outlet
-  (document:mousemove)="onUserInteraction()"
-  (document:keydown)="onUserInteraction()"
-></router-outlet>
+<router-outlet></router-outlet>
 
 <app-footer></app-footer>
+
+<div class="alert alert-warning alert-dismissible shadow aviso-inactividad" role="alert" *ngIf="avisoInactividad">
+  Cerramos su sesión por inactividad. Su carrito sigue guardado.
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="avisoInactividad = false"></button>
+</div>

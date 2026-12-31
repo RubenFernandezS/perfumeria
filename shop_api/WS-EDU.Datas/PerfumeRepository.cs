@@ -1,4 +1,6 @@
+using System.Data.Common;
 using Dapper;
+using MySqlConnector;
 using WS_EDU.Model;
 
 namespace WS_EDU.Datas
@@ -115,30 +117,38 @@ namespace WS_EDU.Datas
         }
 
         /// <summary>RutaImagen nula conserva la foto actual.</summary>
-        public async Task<bool> UpdatePerfume(Perfume perfume)
+        public async Task<(bool Existe, string? FotoSobrante)> UpdatePerfume(Perfume perfume)
         {
             await using var db = await _mysql.AbrirAsync();
-            if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM perfume WHERE id = @Id", perfume) == 0)
-                return false;
+            await using var tx = await db.BeginTransactionAsync();
+            var anterior = await db.ExecuteScalarAsync<string?>(
+                "SELECT rutaImagen FROM perfume WHERE id = @Id FOR UPDATE", perfume, tx);
+            if (anterior == null)
+                return (false, null);
 
             await db.ExecuteAsync(
                 @"UPDATE perfume
                   SET nombre = @Nombre, marca = @Marca, precioVenta = @PrecioVenta, precioCompra = @PrecioCompra,
                       presentacion = @Presentacion, descripcion = @Descripcion, iva = @Iva, genero = @Genero,
                       stock = @Stock, estado = @Estado, rutaImagen = COALESCE(@RutaImagen, rutaImagen)
-                  WHERE id = @Id", perfume);
-            return true;
+                  WHERE id = @Id", perfume, tx);
+            var sobrante = perfume.RutaImagen == null ? null : await SinUso(db, tx, anterior);
+            await tx.CommitAsync();
+            return (true, sobrante);
         }
 
-        /// <summary>Si aparece en pedidos, se desactiva para no perder el historial. Null: no existe.</summary>
-        public async Task<string?> DeletePerfume(int id)
+        /// <summary>Si aparece en pedidos, se desactiva para no perder el historial. Mensaje nulo: no existe.</summary>
+        public async Task<(string? Mensaje, string? FotoSobrante)> DeletePerfume(int id)
         {
             await using var db = await _mysql.AbrirAsync();
             await using var tx = await db.BeginTransactionAsync();
-            if (await db.ExecuteScalarAsync<int?>("SELECT id FROM perfume WHERE id = @id FOR UPDATE", new { id }, tx) == null)
-                return null;
+            var foto = await db.ExecuteScalarAsync<string?>(
+                "SELECT rutaImagen FROM perfume WHERE id = @id FOR UPDATE", new { id }, tx);
+            if (foto == null)
+                return (null, null);
 
             string mensaje;
+            string? sobrante = null; // si queda inactivo conserva su foto
             if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM concepto WHERE idPerfume = @id", new { id }, tx) > 0)
             {
                 await db.ExecuteAsync("UPDATE perfume SET estado = 'Inactivo' WHERE id = @id", new { id }, tx);
@@ -149,9 +159,15 @@ namespace WS_EDU.Datas
                 await db.ExecuteAsync("DELETE FROM imagenes WHERE perfumeId = @id", new { id }, tx);
                 await db.ExecuteAsync("DELETE FROM perfume WHERE id = @id", new { id }, tx);
                 mensaje = "Perfume eliminado";
+                sobrante = await SinUso(db, tx, foto);
             }
             await tx.CommitAsync();
-            return mensaje;
+            return (mensaje, sobrante);
         }
+
+        /// <summary>La ruta, si ningún perfume la usa: las fotos antiguas podían compartirse.</summary>
+        private static async Task<string?> SinUso(MySqlConnection db, DbTransaction tx, string ruta) =>
+            await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM perfume WHERE rutaImagen = @ruta", new { ruta }, tx) == 0
+                ? ruta : null;
     }
 }

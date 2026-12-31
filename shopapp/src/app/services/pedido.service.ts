@@ -29,7 +29,8 @@ export class PedidoService {
     return this.http.get<Pedido>(`${this.url}/Pedido/getPedido/${id}`);
   }
 
-  updatePedidos(pedido: Pick<Pedido, 'idFactura' | 'fecha' | 'estado'>): Observable<Pedido> {
+  /** La fecha viaja como "yyyy-MM-dd", sin hora ni zona. */
+  updatePedidos(pedido: Pick<Pedido, 'idFactura' | 'estado'> & { fecha: string }): Observable<Pedido> {
     return this.http.put<Pedido>(`${this.url}/Pedido`, pedido);
   }
 

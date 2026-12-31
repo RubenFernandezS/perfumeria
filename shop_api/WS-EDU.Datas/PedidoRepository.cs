@@ -9,7 +9,7 @@ namespace WS_EDU.Datas
     {
         private const string SelectPedido = "SELECT idFactura, idCliente, fecha, total, estado FROM pedido ";
         private const string SelectConcepto =
-            "SELECT idConcepto, idfactura, cantidad, precioUnitario, subtotal, idPerfume, estado FROM concepto ";
+            "SELECT idConcepto, idfactura, cantidad, precioUnitario, subtotal, idPerfume, estado, iva FROM concepto ";
 
         private readonly MySQLConfiguration _mysql;
 
@@ -56,10 +56,10 @@ namespace WS_EDU.Datas
             foreach (var articulo in lista)
             {
                 await RestarStock(db, tx, articulo.IdPerfume, articulo.Cantidad, soloActivos: true);
-                // El precio sale de la base, nunca del navegador
+                // El precio sale de la base, nunca del navegador. El IVA se guarda: un cambio de tasa no altera ventas viejas
                 await db.ExecuteAsync(
-                    @"INSERT INTO concepto (idfactura, cantidad, precioUnitario, subtotal, idPerfume, estado)
-                      SELECT @idFactura, @Cantidad, precioVenta, precioVenta * @Cantidad, id, 'Activo'
+                    @"INSERT INTO concepto (idfactura, cantidad, precioUnitario, subtotal, idPerfume, estado, iva)
+                      SELECT @idFactura, @Cantidad, precioVenta, precioVenta * @Cantidad, id, 'Activo', iva
                       FROM perfume WHERE id = @IdPerfume",
                     new { idFactura, articulo.Cantidad, articulo.IdPerfume }, tx);
             }

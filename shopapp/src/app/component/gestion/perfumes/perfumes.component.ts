@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormGroupDirective, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Perfume } from 'src/app/model/perfume';
 import { Genero } from 'src/app/model/genero';
@@ -7,6 +7,8 @@ import { mensajeError } from 'src/app/services/api.interceptor';
 import { PerfumeService } from 'src/app/services/perfume.service';
 import { Foto } from 'src/app/model/foto';
 import { Respuesta } from 'src/app/model/respuesta';
+import { reducirImagen } from 'src/app/shared/reducir-imagen';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-perfumes',
@@ -36,11 +38,20 @@ export class PerfumesComponent implements OnInit {
   public respuesta: Respuesta = null;
   public loading: boolean = false;
   public genero: string = '';
+  public procesandoImagen: boolean = false;
+  // Para descartar el resultado si mientras tanto se eligió otra foto o se cerró el modal
+  private seleccion = 0;
+  public guardando: boolean = false;
+  // Cambia en cada apertura: así una limpieza o respuesta tardía no toca el modal siguiente
+  private apertura = 0;
+  private aperturaOculta = 0;
 
   // @ViewChild("perfumeForm") perfumeForm: NgForm; //Para poder usar el formulario desde el .ts
   @ViewChild('botonCerrar') botonCerrar: ElementRef; //Para usar el boton para cerrar el modal
 
   @ViewChild('fileInput') fileInput: ElementRef;
+
+  @ViewChild(FormGroupDirective) formulario: FormGroupDirective;
 
   public perfumesForm;
 
@@ -97,6 +108,29 @@ export class PerfumesComponent implements OnInit {
     });
   }
 
+  guardar() {
+    // Un doble clic enviaría el mismo perfume dos veces
+    if (this.guardando || this.procesandoImagen || this.perfumesForm.invalid || !this.genero) return;
+    if (this.perfume == null) this.addPerfume();
+    else this.editPerfume();
+  }
+
+  private enviar(peticion: Observable<{ mensaje: string }>, exito: string) {
+    const actual = this.apertura;
+    this.guardando = true;
+    peticion.subscribe({
+      next: () => {
+        this.showMessage(exito);
+        if (actual === this.apertura) this.cerrarModal();
+        this.getPerfumes();
+      },
+      error: (error) => {
+        if (actual === this.apertura) this.guardando = false;
+        this.showMessage(mensajeError(error));
+      },
+    });
+  }
+
   //Para agregar un nuevo perfume
   addPerfume() {
     let newPerfume = this.initPerfume();
@@ -107,14 +141,7 @@ export class PerfumesComponent implements OnInit {
       perfume: newPerfume,
     };
 
-    this.perfumeService.createPerfume(this.respuesta).subscribe({
-      next: () => {
-        this.showMessage('Perfume Agregado Exitosamente');
-        this.cerrarModal();
-        this.getPerfumes();
-      },
-      error: (error) => this.showMessage(mensajeError(error)),
-    });
+    this.enviar(this.perfumeService.createPerfume(this.respuesta), 'Perfume Agregado Exitosamente');
   }
 
   private initPerfume(): Perfume {
@@ -148,14 +175,7 @@ export class PerfumesComponent implements OnInit {
       foto: this.imagen,
       perfume: newPerfume,
     };
-    this.perfumeService.updatePerfume(this.respuesta).subscribe({
-      next: () => {
-        this.showMessage('Perfume editado exitosamente');
-        this.cerrarModal();
-        this.getPerfumes();
-      },
-      error: (error) => this.showMessage(mensajeError(error)),
-    });
+    this.enviar(this.perfumeService.updatePerfume(this.respuesta), 'Perfume editado exitosamente');
   }
 
   //Eliminar Perfume
@@ -170,8 +190,15 @@ export class PerfumesComponent implements OnInit {
     });
   }
 
+  nuevoPerfume() {
+    this.apertura++;
+    this.limpiar();
+  }
+
   //Obtiene un perfume de la lista
   getPerfume(perfume: Perfume) {
+    // Se parte de cero: el modal anterior pudo no haber terminado de cerrarse
+    this.nuevoPerfume();
     this.perfume = perfume;
     this.genero = perfume.genero;
     this.initFormBuilder();
@@ -183,29 +210,34 @@ export class PerfumesComponent implements OnInit {
   }
 
   //Obtiene la imagen seleccionada
-  seletImagen(event: any) {
-    const imagen = event.target.files[0];
-    if (!imagen) return;
-    if (imagen.size > 5 * 1024 * 1024) {
+  async seletImagen(event: any) {
+    const archivo: File = event.target.files[0];
+    this.descartarImagen();
+    if (!archivo) return;
+    if (archivo.size > 5 * 1024 * 1024) {
       event.target.value = '';
       this.showMessage('La imagen no puede pesar más de 5 MB');
       return;
     }
-    this.leerImagen(imagen);
+
+    const actual = this.seleccion;
+    this.procesandoImagen = true;
+    try {
+      const foto = await reducirImagen(archivo);
+      if (actual === this.seleccion) this.imagen = foto;
+    } catch {
+      if (actual === this.seleccion) {
+        event.target.value = '';
+        this.showMessage('No se pudo leer el archivo como imagen');
+      }
+    }
+    if (actual === this.seleccion) this.procesandoImagen = false;
   }
 
-  //Lee la imagen y obtiene el base 64
-  private leerImagen(imagen: any) {
-    this.imagen.nombre = imagen.name;
-    this.imagen.fileSize = imagen.size;
-    this.imagen.fileType = imagen.type;
-
-    let reader = new FileReader();
-
-    reader.onload = () => {
-      this.imagen.fileAsBase64 = reader.result.toString();
-    };
-    reader.readAsDataURL(imagen);
+  private descartarImagen() {
+    this.seleccion++;
+    this.procesandoImagen = false;
+    this.imagen = { nombre: '', fileSize: 0, fileType: '', fileAsBase64: '' };
   }
 
   private showMessage(message: string) {
@@ -216,12 +248,28 @@ export class PerfumesComponent implements OnInit {
 
   //Cerral del Modal de Agregar y Editar Perfumes
   public cerrarModal() {
+    this.botonCerrar.nativeElement.click();
+  }
+
+  alOcultarModal() {
+    this.aperturaOculta = this.apertura;
+  }
+
+  // Bootstrap avisa al terminar de cerrar, sea con Escape, los botones o al guardar
+  alQuedarOculto() {
+    // Si ya se abrió otro, los datos en pantalla son de ese
+    if (this.apertura === this.aperturaOculta) this.limpiar();
+  }
+
+  private limpiar() {
     this.perfume = null;
     this.genero = '';
+    this.guardando = false;
     // Sin esto, la foto elegida antes se subiría con el siguiente perfume
-    this.imagen = { nombre: '', fileSize: 0, fileType: '', fileAsBase64: '' };
+    this.descartarImagen();
     this.fileInput.nativeElement.value = '';
+    // Sin esto el formulario sigue marcado como enviado y se abre en rojo
+    this.formulario?.resetForm();
     this.initFormBuilder();
-    this.botonCerrar.nativeElement.click();
   }
 }

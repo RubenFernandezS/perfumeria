@@ -22,6 +22,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { FilterPipe } from './pipes/filter.pipe';
+import { FotoDirective } from './shared/foto.directive';
 import {
   MAT_RADIO_DEFAULT_OPTIONS,
   MatRadioModule,
@@ -37,8 +38,9 @@ import { ClientComponent } from './component/gestion/client/client.component';
 import { PedidosComponent } from './component/gestion/pedidos/pedidos.component';
 import { DetalleComponent } from './component/gestion/pedidos/detalle/detalle.component';
 import { MatIconModule } from '@angular/material/icon';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
+import { MatDatepickerIntl, MatDatepickerModule } from '@angular/material/datepicker';
+import { CALENDARIO_EN_ESPANOL, FORMATOS_FECHA, FechaAdapter } from './shared/fecha-adapter';
 
 @NgModule({
   declarations: [
@@ -50,6 +52,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
     GestionComponent,
     PerfumesComponent,
     FilterPipe,
+    FotoDirective,
     PedidoComponent,
     ClienteComponent,
     FinPedidoComponent,
@@ -73,11 +76,17 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
     MatProgressBarModule,
     MatTooltipModule,
     MatIconModule,
-    MatNativeDateModule,
     MatDatepickerModule,
     NgxPaginationModule,
   ],
-  providers: [provideHttpClient(withInterceptors([apiInterceptor]))],
+  providers: [
+    provideHttpClient(withInterceptors([apiInterceptor])),
+    // Fechas en día/mes/año; la moneda sigue con la configuración de Angular
+    { provide: MAT_DATE_LOCALE, useValue: 'es-CR' },
+    { provide: DateAdapter, useClass: FechaAdapter },
+    { provide: MAT_DATE_FORMATS, useValue: FORMATOS_FECHA },
+    { provide: MatDatepickerIntl, useValue: CALENDARIO_EN_ESPANOL },
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

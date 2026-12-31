@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { DateAdapter } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Concepto } from 'src/app/model/concepto';
@@ -7,6 +8,7 @@ import { Estado } from 'src/app/model/estado';
 import { Pedido } from 'src/app/model/pedido';
 import { mensajeError } from 'src/app/services/api.interceptor';
 import { PedidoService } from 'src/app/services/pedido.service';
+import { fechaParaApi } from 'src/app/shared/fecha-adapter';
 
 @Component({
   selector: 'app-detalle',
@@ -35,7 +37,8 @@ export class DetalleComponent implements OnInit {
   constructor(private pedidoService: PedidoService,
               private snackBar: MatSnackBar,
               private formBuilder: FormBuilder,
-              private router: Router)
+              private router: Router,
+              private fechas: DateAdapter<Date>)
               {}
 
   ngOnInit(): void {
@@ -73,9 +76,12 @@ export class DetalleComponent implements OnInit {
   }
 
   editPedido() {
+    if (this.pedidoForm.invalid) return;
+    // Si no se tocó, el control conserva el texto que mandó la API
+    const fecha = this.fechas.deserialize(this.pedidoForm.get('fecha').value);
     this.pedidoService.updatePedidos({
       idFactura: this.pedido.idFactura,
-      fecha: this.pedidoForm.get('fecha').value,
+      fecha: fechaParaApi(fecha),
       estado: this.estado,
     }).subscribe({
       next: () => {

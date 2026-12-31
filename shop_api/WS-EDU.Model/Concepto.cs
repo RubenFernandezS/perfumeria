@@ -11,5 +11,11 @@ namespace WS_EDU.Model
         public decimal Subtotal { get; set; }
         public int IdPerfume { get; set; }
         public string? Estado { get; set; }
+        /// <summary>Tasa vigente al comprar.</summary>
+        public decimal Iva { get; set; }
+        /// <summary>El precio ya trae el IVA: esto es solo el desglose.</summary>
+        public decimal IvaIncluido => Iva > 0
+            ? Math.Round(Subtotal - Subtotal / (1 + Iva), 2, MidpointRounding.AwayFromZero)
+            : 0;
     }
 }

@@ -13,6 +13,7 @@ namespace WS_EDU.Model
         public decimal Total { get; set; }
         public string Estado { get; set; } = Pendiente;
         public List<Concepto> LstConceptos { get; set; } = new();
+        public decimal IvaIncluido => LstConceptos.Sum(c => c.IvaIncluido);
     }
 
     /// <summary>Lo único que el comprador decide. Cliente, precios, fecha y total los pone el servidor.</summary>

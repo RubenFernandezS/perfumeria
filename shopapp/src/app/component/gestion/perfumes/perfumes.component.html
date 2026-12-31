@@ -7,9 +7,7 @@
           class="btn btn-primary btn-block"
           data-bs-toggle="modal"
           data-bs-target="#agregarPerfumeModal"
-          data-toggle="modal"
-          data-backdrop="static"
-          data-keyboard="false"
+          (click)="nuevoPerfume()"
         >
           <i class="fas fa-plus"></i> Agregar Perfume
         </a>
@@ -81,7 +79,15 @@
 </section>
 
 <!--Modal-->
-<div class="modal fade" id="agregarPerfumeModal">
+<!-- static: un clic fuera no pierde lo escrito. tabindex: para que Escape funcione -->
+<div
+  class="modal fade"
+  id="agregarPerfumeModal"
+  tabindex="-1"
+  data-bs-backdrop="static"
+  (hide.bs.modal)="alOcultarModal()"
+  (hidden.bs.modal)="alQuedarOculto()"
+>
   <div class="modal-dialog modal-sg">
     <div class="modal-content">
       <div class="modal-header bg-info text-center text-white">
@@ -97,9 +103,9 @@
         <button
           class="btn-close"
           aria-label="Cerrar"
+          type="button"
           data-bs-dismiss="modal"
           #botonCerrar
-          (click)="cerrarModal()"
         ></button>
       </div>
 
@@ -109,7 +115,7 @@
       <form
         [formGroup]="perfumesForm"
         class="d-block justify-content-center p-3"
-        (ngSubmit)="perfume == null ? addPerfume() : editPerfume()"
+        (ngSubmit)="guardar()"
       >
         <mat-form-field class="input w-100">
           <mat-label>Nombre</mat-label>
@@ -271,6 +277,7 @@
             (change)="seletImagen($event)"
             accept="image/jpeg,image/png,image/webp"
           />
+          <div class="form-text" role="status" *ngIf="procesandoImagen">Procesando imagen…</div>
         </div>
 
         <div class="modal-footer d-flex justify-content-center">
@@ -278,14 +285,13 @@
             type="button"
             class="btn btn-danger me-2"
             data-bs-dismiss="modal"
-            (click)="cerrarModal()"
           >
             Cancelar
           </button>
           <button
             type="submit"
             class="btn btn-primary ms-2"
-            [disabled]="perfumesForm.invalid || !genero"
+            [disabled]="perfumesForm.invalid || !genero || procesandoImagen || guardando"
           >
             Guardar
           </button>

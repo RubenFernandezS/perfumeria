@@ -144,9 +144,11 @@
           <!-- Imagen -->
           <div class="perfume-img-wrapper">
             <img
-              [src]="perfume.rutaImagen"
+              [appFoto]="perfume.rutaImagen"
               alt="{{ perfume.nombre }}"
               class="perfume-img"
+              width="140"
+              height="160"
               data-bs-toggle="modal"
               data-bs-target="#detalles"
               data-backdrop="static"
@@ -238,9 +240,11 @@
       <div class="modal-body modal-body-custom">
         <div class="modal-img-wrapper">
           <img
-            [src]="perfume?.rutaImagen"
+            [appFoto]="perfume?.rutaImagen"
             alt="{{ perfume?.nombre }}"
             class="modal-img"
+            width="200"
+            height="220"
           />
         </div>
 
@@ -249,6 +253,7 @@
           <p class="modal-marca">{{ perfume?.marca }}</p>
           <p class="modal-precio">
             {{ perfume?.precioVenta | currency: "CRC" : "₡" }}
+            <small class="text-muted fw-normal fs-6">IVA incluido</small>
           </p>
         </div>
 

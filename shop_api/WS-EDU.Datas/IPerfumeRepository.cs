@@ -8,8 +8,8 @@ namespace WS_EDU.Datas
         Task<IEnumerable<PerfumePublico>> GetPublicos();
         Task<PerfumePublico?> GetPublico(int id);
         Task InsertPerfume(Perfume perfume);
-        Task<bool> UpdatePerfume(Perfume perfume);
-        Task<string?> DeletePerfume(int id);
+        Task<(bool Existe, string? FotoSobrante)> UpdatePerfume(Perfume perfume);
+        Task<(string? Mensaje, string? FotoSobrante)> DeletePerfume(int id);
         // Retorna solo la página pedida + metadatos de paginación
         Task<PagedResult<PerfumeCatalogo>> GetPagedAsync(FilterOptions filters);
         Task<IEnumerable<string>> GetMarcasAsync();

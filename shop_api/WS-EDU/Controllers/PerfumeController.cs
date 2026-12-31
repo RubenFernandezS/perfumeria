@@ -45,23 +45,53 @@ namespace WS_EDU.Controllers
         [HttpPost]
         public async Task<IActionResult> CreatePerfume([FromBody] Respuesta datos)
         {
-            datos.Perfume.RutaImagen = await SubirSiHay(datos.Foto) ?? "";
-            await _perfumes.InsertPerfume(datos.Perfume);
+            var nueva = await SubirSiHay(datos.Foto);
+            datos.Perfume.RutaImagen = nueva ?? "";
+            try
+            {
+                await _perfumes.InsertPerfume(datos.Perfume);
+            }
+            catch
+            {
+                _imagenes.Borrar(nueva);
+                throw;
+            }
             return StatusCode(StatusCodes.Status201Created, new Aviso("Ok"));
         }
 
         [HttpPut]
         public async Task<IActionResult> UpdatePerfume([FromBody] Respuesta datos)
         {
-            datos.Perfume.RutaImagen = await SubirSiHay(datos.Foto);
-            return await _perfumes.UpdatePerfume(datos.Perfume) ? Ok(new Aviso("Ok")) : NoExiste();
+            var nueva = await SubirSiHay(datos.Foto);
+            datos.Perfume.RutaImagen = nueva;
+            bool existe;
+            string? sobrante;
+            try
+            {
+                (existe, sobrante) = await _perfumes.UpdatePerfume(datos.Perfume);
+            }
+            catch
+            {
+                _imagenes.Borrar(nueva);
+                throw;
+            }
+
+            if (!existe)
+            {
+                _imagenes.Borrar(nueva);
+                return NoExiste();
+            }
+            _imagenes.Borrar(sobrante);
+            return Ok(new Aviso("Ok"));
         }
 
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeletePerfume(int id)
         {
-            var mensaje = await _perfumes.DeletePerfume(id);
-            return mensaje == null ? NoExiste() : Ok(new Aviso(mensaje));
+            var (mensaje, sobrante) = await _perfumes.DeletePerfume(id);
+            if (mensaje == null) return NoExiste();
+            _imagenes.Borrar(sobrante);
+            return Ok(new Aviso(mensaje));
         }
 
         private async Task<string?> SubirSiHay(Foto? foto) =>
