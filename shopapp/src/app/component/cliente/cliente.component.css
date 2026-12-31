@@ -1,0 +1,10 @@
+.footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.footer button {
+    font-size: 18px;
+    letter-spacing: 0.1em;
+}

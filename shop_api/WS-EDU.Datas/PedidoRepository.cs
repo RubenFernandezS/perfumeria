@@ -1,0 +1,181 @@
+using System.Data.Common;
+using Dapper;
+using MySqlConnector;
+using WS_EDU.Model;
+
+namespace WS_EDU.Datas
+{
+    public class PedidoRepository : IPedidoRepository
+    {
+        private const string SelectPedido = "SELECT idFactura, idCliente, fecha, total, estado FROM pedido ";
+        private const string SelectConcepto =
+            "SELECT idConcepto, idfactura, cantidad, precioUnitario, subtotal, idPerfume, estado FROM concepto ";
+
+        private readonly MySQLConfiguration _mysql;
+
+        public PedidoRepository(MySQLConfiguration mysql)
+        {
+            _mysql = mysql;
+        }
+
+        public async Task<IEnumerable<Pedido>> GetAllPedidos()
+        {
+            await using var db = await _mysql.AbrirAsync();
+            var pedidos = (await db.QueryAsync<Pedido>(SelectPedido + "ORDER BY idFactura DESC")).ToList();
+            var conceptos = (await db.QueryAsync<Concepto>(SelectConcepto)).ToLookup(c => c.Idfactura);
+            foreach (var pedido in pedidos)
+                pedido.LstConceptos = conceptos[pedido.IdFactura].ToList();
+            return pedidos;
+        }
+
+        public async Task<Pedido?> GetPedido(int id)
+        {
+            await using var db = await _mysql.AbrirAsync();
+            var pedido = await db.QueryFirstOrDefaultAsync<Pedido>(SelectPedido + "WHERE idFactura = @id", new { id });
+            if (pedido != null)
+                pedido.LstConceptos = (await db.QueryAsync<Concepto>(SelectConcepto + "WHERE idfactura = @id", new { id })).ToList();
+            return pedido;
+        }
+
+        /// <summary>Pedido, artículos y existencias se guardan juntos o no se guarda nada.</summary>
+        public async Task<int> InsertPedido(int idCliente, IEnumerable<ArticuloPedido> articulos)
+        {
+            // Siempre en el mismo orden, para que dos pedidos simultáneos no se bloqueen entre sí
+            var lista = articulos.GroupBy(a => a.IdPerfume)
+                .Select(g => new { IdPerfume = g.Key, Cantidad = g.Sum(a => a.Cantidad) })
+                .OrderBy(a => a.IdPerfume).ToList();
+
+            await using var db = await _mysql.AbrirAsync();
+            await using var tx = await db.BeginTransactionAsync();
+
+            var idFactura = await db.ExecuteScalarAsync<int>(
+                @"INSERT INTO pedido (idCliente, fecha, total, estado) VALUES (@idCliente, @fecha, 0, @estado);
+                  SELECT LAST_INSERT_ID();",
+                new { idCliente, fecha = HoyEnCostaRica(), estado = Pedido.Pendiente }, tx);
+
+            foreach (var articulo in lista)
+            {
+                await RestarStock(db, tx, articulo.IdPerfume, articulo.Cantidad, soloActivos: true);
+                // El precio sale de la base, nunca del navegador
+                await db.ExecuteAsync(
+                    @"INSERT INTO concepto (idfactura, cantidad, precioUnitario, subtotal, idPerfume, estado)
+                      SELECT @idFactura, @Cantidad, precioVenta, precioVenta * @Cantidad, id, 'Activo'
+                      FROM perfume WHERE id = @IdPerfume",
+                    new { idFactura, articulo.Cantidad, articulo.IdPerfume }, tx);
+            }
+
+            await RecalcularTotal(db, tx, idFactura);
+            await tx.CommitAsync();
+            return idFactura;
+        }
+
+        public async Task<bool> UpdatePedido(PedidoEdicion pedido)
+        {
+            await using var db = await _mysql.AbrirAsync();
+            await using var tx = await db.BeginTransactionAsync();
+            if (await BloquearPedido(db, tx, pedido.IdFactura) == null) return false;
+            await db.ExecuteAsync(
+                "UPDATE pedido SET fecha = @Fecha, estado = @Estado WHERE idFactura = @IdFactura",
+                new { pedido.IdFactura, Fecha = pedido.Fecha.Date, pedido.Estado }, tx);
+            await tx.CommitAsync();
+            return true;
+        }
+
+        /// <summary>Si el pedido no se había enviado, sus artículos vuelven a las existencias.</summary>
+        public async Task<bool> DeletePedido(int id)
+        {
+            await using var db = await _mysql.AbrirAsync();
+            await using var tx = await db.BeginTransactionAsync();
+            var estado = await BloquearPedido(db, tx, id);
+            if (estado == null) return false;
+
+            if (estado != Pedido.Enviado)
+                await db.ExecuteAsync(
+                    @"UPDATE perfume p
+                      JOIN (SELECT idPerfume, SUM(cantidad) AS cantidad FROM concepto WHERE idfactura = @id GROUP BY idPerfume) c
+                        ON c.idPerfume = p.id
+                      SET p.stock = p.stock + c.cantidad", new { id }, tx);
+            await db.ExecuteAsync("DELETE FROM concepto WHERE idfactura = @id", new { id }, tx);
+            await db.ExecuteAsync("DELETE FROM pedido WHERE idFactura = @id", new { id }, tx);
+            await tx.CommitAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdateConcepto(Concepto concepto)
+        {
+            await using var db = await _mysql.AbrirAsync();
+            await using var tx = await db.BeginTransactionAsync();
+            var actual = await BloquearConcepto(db, tx, concepto.IdConcepto);
+            if (actual == null) return false;
+
+            var diferencia = concepto.Cantidad - actual.Cantidad;
+            if (diferencia > 0) await RestarStock(db, tx, actual.IdPerfume, diferencia, soloActivos: false);
+            if (diferencia < 0) await SumarStock(db, tx, actual.IdPerfume, -diferencia);
+
+            await db.ExecuteAsync(
+                @"UPDATE concepto
+                  SET cantidad = @Cantidad, precioUnitario = @PrecioUnitario, subtotal = @Cantidad * @PrecioUnitario
+                  WHERE idConcepto = @IdConcepto",
+                new { concepto.IdConcepto, concepto.Cantidad, concepto.PrecioUnitario }, tx);
+            await RecalcularTotal(db, tx, actual.Idfactura);
+            await tx.CommitAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteConcepto(int id)
+        {
+            await using var db = await _mysql.AbrirAsync();
+            await using var tx = await db.BeginTransactionAsync();
+            var actual = await BloquearConcepto(db, tx, id);
+            if (actual == null) return false;
+
+            await SumarStock(db, tx, actual.IdPerfume, actual.Cantidad);
+            await db.ExecuteAsync("DELETE FROM concepto WHERE idConcepto = @id", new { id }, tx);
+            await RecalcularTotal(db, tx, actual.Idfactura);
+            await tx.CommitAsync();
+            return true;
+        }
+
+        private static Task<string?> BloquearPedido(MySqlConnection db, DbTransaction tx, int id) =>
+            db.ExecuteScalarAsync<string?>("SELECT estado FROM pedido WHERE idFactura = @id FOR UPDATE", new { id }, tx);
+
+        /// <summary>Bloquea primero el pedido, igual que al borrarlo, y no deja tocar uno ya enviado.</summary>
+        private static async Task<Concepto?> BloquearConcepto(MySqlConnection db, DbTransaction tx, int id)
+        {
+            var idFactura = await db.ExecuteScalarAsync<int?>(
+                "SELECT idfactura FROM concepto WHERE idConcepto = @id", new { id }, tx);
+            if (idFactura == null) return null;
+            if (await BloquearPedido(db, tx, idFactura.Value) == Pedido.Enviado)
+                throw new ReglaException("El pedido ya se envió; sus artículos no se pueden cambiar");
+            return await db.QueryFirstOrDefaultAsync<Concepto>(
+                SelectConcepto + "WHERE idConcepto = @id FOR UPDATE", new { id }, tx);
+        }
+
+        private static async Task RestarStock(MySqlConnection db, DbTransaction tx, int idPerfume, int cantidad, bool soloActivos)
+        {
+            // La condición va en el UPDATE: dos compras a la vez no pueden dejar existencias negativas
+            var filas = await db.ExecuteAsync(
+                "UPDATE perfume SET stock = stock - @cantidad WHERE id = @idPerfume AND stock >= @cantidad"
+                + (soloActivos ? " AND estado = 'Activo'" : ""), new { idPerfume, cantidad }, tx);
+            if (filas == 1) return;
+
+            var nombre = await db.ExecuteScalarAsync<string?>(
+                "SELECT nombre FROM perfume WHERE id = @idPerfume", new { idPerfume }, tx);
+            throw new ReglaException(nombre == null
+                ? "Uno de los perfumes ya no existe"
+                : $"No hay suficientes existencias de {nombre}");
+        }
+
+        private static Task SumarStock(MySqlConnection db, DbTransaction tx, int idPerfume, int cantidad) =>
+            db.ExecuteAsync("UPDATE perfume SET stock = stock + @cantidad WHERE id = @idPerfume", new { idPerfume, cantidad }, tx);
+
+        private static Task RecalcularTotal(MySqlConnection db, DbTransaction tx, int idFactura) =>
+            db.ExecuteAsync(
+                @"UPDATE pedido
+                  SET total = (SELECT COALESCE(SUM(subtotal), 0) FROM concepto WHERE idfactura = @idFactura)
+                  WHERE idFactura = @idFactura", new { idFactura }, tx);
+
+        private static DateTime HoyEnCostaRica() =>
+            TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("America/Costa_Rica")).Date;
+    }
+}

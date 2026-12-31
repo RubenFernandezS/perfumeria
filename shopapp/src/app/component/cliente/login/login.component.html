@@ -1,0 +1,66 @@
+<div class="body">
+  <div class="background-shapes">
+    <span class="shape shape-1"></span>
+    <span class="shape shape-2"></span>
+    <span class="shape shape-3"></span>
+  </div>
+
+  <div class="login-card my-5">
+    <div class="login-header">
+      <div class="logo-wrapper">
+        <img class="user" src="assets/icon/Logo.png" alt="Logo" />
+      </div>
+      <h2 class="title">Bienvenido</h2>
+      <p class="subtitle">Inicia sesión para continuar</p>
+    </div>
+
+    <form
+      #formLogin="ngForm"
+      (ngSubmit)="login()"
+      name="formLogin"
+      class="login-form"
+    >
+      <div class="field-group">
+        <label class="field-label" for="email">Correo electrónico</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-envelope input-icon"></i>
+          <input
+            id="email"
+            autocomplete="email"
+            [(ngModel)]="email"
+            required
+            type="email"
+            placeholder="tucorreo@ejemplo.com"
+            [ngModelOptions]="{ standalone: true }"
+            class="field-input"
+          />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="pass">Contraseña</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input
+            id="pass"
+            required
+            autocomplete="current-password"
+            [(ngModel)]="pass"
+            type="password"
+            placeholder="••••••••"
+            [ngModelOptions]="{ standalone: true }"
+            class="field-input"
+          />
+        </div>
+        <!--<a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>-->
+      </div>
+
+      <button type="submit" class="btn-submit">
+        <span>Iniciar sesión</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+

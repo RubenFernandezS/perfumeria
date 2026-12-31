@@ -1,0 +1,5 @@
+# Datos personales y copias con claves viejas: no deben publicarse
+edu-final-data.sql
+respaldo-original/
+*.tar.gz
+instalador/

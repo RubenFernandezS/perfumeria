@@ -1,0 +1,296 @@
+<section id="actions" class="py-4 mb-1 bg-light">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-3">
+        <a
+          href="#"
+          class="btn btn-primary btn-block"
+          data-bs-toggle="modal"
+          data-bs-target="#agregarPerfumeModal"
+          data-toggle="modal"
+          data-backdrop="static"
+          data-keyboard="false"
+        >
+          <i class="fas fa-plus"></i> Agregar Perfume
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div *ngIf="loading">
+  <mat-progress-bar
+    class="progress-bar"
+    color="accent"
+    mode="indeterminate"
+    *ngIf="loading"
+  ></mat-progress-bar>
+</div>
+
+<section id="perfumes" *ngIf="!loading">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3><strong>Lista de Perfumes</strong></h3>
+          </div>
+          <div class="card-body table-responsive">
+            <table class="table table-secondary table-striped">
+              <thead class="thead-dark">
+                <tr>
+                  <th>#Id</th>
+                  <th>Nombre</th>
+                  <th>Marca</th>
+                  <th>Precio Venta</th>
+                  <th>Precio Compra</th>
+                  <th>Presentación</th>
+                  <th>Descripción</th>
+                  <th>IVA</th>
+                  <th>Género</th>
+                  <th>Stock</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let perfume of lstPerfumes; let i = index">
+                  <td>{{ perfume.id }}</td>
+                  <td>{{ perfume.nombre }}</td>
+                  <td>{{ perfume.marca }}</td>
+                  <td>{{ perfume.precioVenta | currency : "CRC" : "₡" }}</td>
+                  <td>{{ perfume.precioCompra | currency : "CRC" : "₡" }}</td>
+                  <td>{{ perfume.presentacion }}</td>
+                  <td>{{ perfume.descripcion }}</td>
+                  <td>{{ perfume.iva }}</td>
+                  <td>{{ perfume.genero }}</td>
+                  <td class="text-center">{{ perfume.stock }}</td>
+                  <td>{{ perfume.estado }}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-sm " aria-label="Editar perfume" data-bs-toggle="modal" data-bs-target="#agregarPerfumeModal" (click)="getPerfume(perfume)"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar perfume" (click)="deletePerfume(perfume.id)"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--Modal-->
+<div class="modal fade" id="agregarPerfumeModal">
+  <div class="modal-dialog modal-sg">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-center text-white">
+        <h3 class="modal-title">
+          <strong>
+            {{
+              perfume == null
+                ? "Agregar Perfume"
+                : "Editando Perfume: " + perfume.nombre
+            }}
+          </strong>
+        </h3>
+        <button
+          class="btn-close"
+          aria-label="Cerrar"
+          data-bs-dismiss="modal"
+          #botonCerrar
+          (click)="cerrarModal()"
+        ></button>
+      </div>
+
+      <!--  Mostrar los valores del formulario en pantalla
+            {{ perfumesForm.value | json }}-->
+
+      <form
+        [formGroup]="perfumesForm"
+        class="d-block justify-content-center p-3"
+        (ngSubmit)="perfume == null ? addPerfume() : editPerfume()"
+      >
+        <mat-form-field class="input w-100">
+          <mat-label>Nombre</mat-label>
+          <input type="text" formControlName="nombre" matInput />
+          <div class="error">
+            <span
+              *ngIf="
+                perfumesForm.get('nombre').hasError('required') &&
+                perfumesForm.get('nombre').touched
+              "
+            >
+              Nombre es requerido
+            </span>
+            <span *ngIf="perfumesForm.get('nombre').hasError('maxlength')">
+              El nombre debe tener menos de <strong>100 caracteres</strong>
+            </span>
+          </div>
+        </mat-form-field>
+
+        <mat-form-field class="input w-100">
+          <mat-label>Marca</mat-label>
+          <input type="text" formControlName="marca" matInput />
+          <div class="error">
+            <span
+              *ngIf="
+                perfumesForm.get('marca').hasError('required') &&
+                perfumesForm.get('marca').touched
+              "
+            >
+              Marca es requerido
+            </span>
+            <span *ngIf="perfumesForm.get('marca').hasError('maxlength')">
+              La marca debe tener menos de <strong>45 caracteres</strong>
+            </span>
+          </div>
+        </mat-form-field>
+        <div class="d-flex justify-content-center">
+          <mat-form-field class="input w-50 me-2">
+            <mat-label>Precio Venta</mat-label>
+            <input type="number" formControlName="precioVenta" matInput />
+            <div class="error">
+              <span
+                *ngIf="
+                  perfumesForm.get('precioVenta').hasError('required') &&
+                  perfumesForm.get('precioVenta').touched
+                "
+              >
+                Precio de Venta es requerido
+              </span>
+            </div>
+          </mat-form-field>
+          <mat-form-field class="input w-50 ms-2">
+            <mat-label>Precio Compra</mat-label>
+            <input type="number" formControlName="precioCompra" matInput />
+            <div class="error">
+              <span
+                *ngIf="
+                  perfumesForm.get('precioCompra').hasError('required') &&
+                  perfumesForm.get('precioCompra').touched
+                "
+              >
+                Precio de Compra es requerido
+              </span>
+            </div>
+          </mat-form-field>
+        </div>
+        <mat-form-field class="input w-100">
+          <mat-label>Presentación</mat-label>
+          <input type="text" formControlName="presentacion" matInput />
+          <div class="error">
+            <span
+              *ngIf="
+                perfumesForm.get('presentacion').hasError('required') &&
+                perfumesForm.get('presentacion').touched
+              "
+            >
+              Presentación es requerido
+            </span>
+            <span
+              *ngIf="perfumesForm.get('presentacion').hasError('maxlength')"
+            >
+              La Presentación debe tener menos de <strong>20 caracteres</strong>
+            </span>
+          </div>
+        </mat-form-field>
+        <mat-form-field class="input w-100">
+          <mat-label>Descripción</mat-label>
+          <input type="text" formControlName="descripcion" matInput />
+          <div class="error">
+            <span
+              *ngIf="
+                perfumesForm.get('descripcion').hasError('required') &&
+                perfumesForm.get('descripcion').touched
+              "
+            >
+              Descripción es requerido
+            </span>
+            <span *ngIf="perfumesForm.get('descripcion').hasError('maxlength')">
+              La Descripción debe tener menos de <strong>500 caracteres</strong>
+            </span>
+          </div>
+        </mat-form-field>
+        <div class="d-flex justify-content-center">
+          <mat-form-field class="input w-50 me-2">
+            <mat-label>Existencias</mat-label>
+            <input type="number" formControlName="stock" matInput />
+            <div class="error">
+              <span
+                *ngIf="
+                  perfumesForm.get('stock').hasError('required') &&
+                  perfumesForm.get('stock').touched
+                "
+              >
+                Las existencias son requeridas
+              </span>
+            </div>
+          </mat-form-field>
+          <mat-form-field class="input w-50 ms-2">
+            <mat-label>IVA</mat-label>
+            <input type="number" formControlName="iva" matInput />
+            <div class="error">
+              <span
+                *ngIf="
+                  perfumesForm.get('iva').hasError('required') &&
+                  perfumesForm.get('iva').touched
+                "
+              >
+                El IVA es requerido
+              </span>
+            </div>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field class="input w-100">
+          <mat-label>Género</mat-label>
+          <mat-select (selectionChange)="getGenero($event)" [value]="genero">
+            <mat-option *ngFor="let genero of generos" [value]="genero.nombre">
+              {{ genero.nombre }}
+            </mat-option>
+          </mat-select>
+          <div class="error">
+            <span *ngIf="genero == ''"> Género es requerido </span>
+          </div>
+        </mat-form-field>
+        <mat-form-field class="input w-100">
+          <mat-label>Estado</mat-label>
+          <mat-select formControlName="estado">
+            <mat-option value="Activo">Activo</mat-option>
+            <mat-option value="Inactivo">Inactivo</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <div class="mb-3">
+          <label for="fileInput" class="form-label">Seleccionar imagen</label>
+          <input
+            type="file"
+            class="form-control"
+            id="fileInput"
+            #fileInput
+            (change)="seletImagen($event)"
+            accept="image/jpeg,image/png,image/webp"
+          />
+        </div>
+
+        <div class="modal-footer d-flex justify-content-center">
+          <button
+            type="button"
+            class="btn btn-danger me-2"
+            data-bs-dismiss="modal"
+            (click)="cerrarModal()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary ms-2"
+            [disabled]="perfumesForm.invalid || !genero"
+          >
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

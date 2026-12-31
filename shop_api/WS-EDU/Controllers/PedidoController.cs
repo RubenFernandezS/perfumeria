@@ -1,0 +1,59 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using WS_EDU.Datas;
+using WS_EDU.Model;
+
+namespace WS_EDU.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class PedidoController : ControllerBase
+    {
+        private readonly IPedidoRepository _pedidos;
+
+        public PedidoController(IPedidoRepository pedidos)
+        {
+            _pedidos = pedidos;
+        }
+
+        /// <summary>Lo único que puede hacer un cliente: comprar a su propio nombre.</summary>
+        [HttpPost]
+        public async Task<IActionResult> Crear([FromBody] PedidoNuevo pedido)
+        {
+            var idCliente = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var id = await _pedidos.InsertPedido(idCliente, pedido.LstConceptos);
+            var creado = await _pedidos.GetPedido(id);
+            return StatusCode(StatusCodes.Status201Created, creado);
+        }
+
+        [HttpGet, Authorize(Roles = Cliente.RolAdmin)]
+        public async Task<IActionResult> GetTodos() => Ok(await _pedidos.GetAllPedidos());
+
+        [HttpGet("getPedido/{id:int}"), Authorize(Roles = Cliente.RolAdmin)]
+        public async Task<IActionResult> GetPedido(int id)
+        {
+            var pedido = await _pedidos.GetPedido(id);
+            return pedido == null ? NoExiste() : Ok(pedido);
+        }
+
+        [HttpPut, Authorize(Roles = Cliente.RolAdmin)]
+        public async Task<IActionResult> Editar([FromBody] PedidoEdicion pedido) =>
+            await _pedidos.UpdatePedido(pedido) ? Ok(await _pedidos.GetPedido(pedido.IdFactura)) : NoExiste();
+
+        [HttpDelete("{id:int}"), Authorize(Roles = Cliente.RolAdmin)]
+        public async Task<IActionResult> Eliminar(int id) =>
+            await _pedidos.DeletePedido(id) ? NoContent() : NoExiste();
+
+        [HttpPut("updateConcepto"), Authorize(Roles = Cliente.RolAdmin)]
+        public async Task<IActionResult> EditarConcepto([FromBody] Concepto concepto) =>
+            await _pedidos.UpdateConcepto(concepto) ? NoContent() : NoExiste();
+
+        [HttpDelete("deleteConcepto/{id:int}"), Authorize(Roles = Cliente.RolAdmin)]
+        public async Task<IActionResult> EliminarConcepto(int id) =>
+            await _pedidos.DeleteConcepto(id) ? NoContent() : NoExiste();
+
+        private IActionResult NoExiste() => NotFound(new Aviso("El pedido o artículo no existe"));
+    }
+}

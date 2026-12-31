@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.7.34009.444
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WS-EDU", "WS-EDU\WS-EDU.csproj", "{226B8282-365D-4565-A894-017CDBFA6687}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WS-EDU.Model", "WS-EDU.Model\WS-EDU.Model.csproj", "{59A9AEF5-95D9-4B3A-86C7-480C4DC95D16}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WS-EDU.Data", "WS-EDU.Datas\WS-EDU.Data.csproj", "{6CC32C04-96B8-44DC-BF92-C231053FBBC3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{226B8282-365D-4565-A894-017CDBFA6687}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{226B8282-365D-4565-A894-017CDBFA6687}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{226B8282-365D-4565-A894-017CDBFA6687}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{226B8282-365D-4565-A894-017CDBFA6687}.Release|Any CPU.Build.0 = Release|Any CPU
+		{59A9AEF5-95D9-4B3A-86C7-480C4DC95D16}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59A9AEF5-95D9-4B3A-86C7-480C4DC95D16}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59A9AEF5-95D9-4B3A-86C7-480C4DC95D16}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59A9AEF5-95D9-4B3A-86C7-480C4DC95D16}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6CC32C04-96B8-44DC-BF92-C231053FBBC3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6CC32C04-96B8-44DC-BF92-C231053FBBC3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6CC32C04-96B8-44DC-BF92-C231053FBBC3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6CC32C04-96B8-44DC-BF92-C231053FBBC3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6510B32F-A6DE-4597-99BB-058FCDF2631B}
+	EndGlobalSection
+EndGlobal

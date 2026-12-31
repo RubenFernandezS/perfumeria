@@ -1,0 +1,26 @@
+.header {
+    background-color: #828585;
+}
+
+.col-2 {
+    background-color: #dfe2e2;
+}
+
+button {
+    background-color: #dfe2e2;
+    /* Color normal */
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+}
+
+button.active {
+    background-color: rgb(124, 220, 146) !important;
+    /* Color activo */
+    color: white;
+    border: none;
+}
+
+.button:hover {
+    background-color: rgb(124, 220, 146);
+}

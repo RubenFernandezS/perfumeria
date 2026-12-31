@@ -1,0 +1,63 @@
+
+
+<div class="container">
+    <div class="row page-header">Resumen de la Compra</div>
+<!--
+    <div class="row progress">
+        <div class="progress-item progress-item-1">01. Resumen</div>
+        <div class="progress-item progress-item-2">02. Login</div>
+        <div class="progress-item progress-item-3">03. Registro</div>
+        <div class="progress-item progress-item-4">04. Fin del Pedido</div>
+    </div>
+-->
+    <div class="row">
+        <div class="card mt-2 mb-5">
+            <div class="card-header">
+                <h2><strong>Artículos en el Carrito</strong></h2>
+                <button class="btn btn-info" routerLink="/home">Seguir Comprando</button>
+            </div>
+            <div class="card-body">
+              
+                <div *ngFor="let perfume of lstPerfumes; let i = index">
+                    <div class="row">
+                        <div  class="col-sm-12 col-md-2 item-pedido">
+                            <img class="img" [src]="perfume.rutaImagen" [alt]="perfume.nombre" >
+                        </div>                        
+                        <h3 class="col-sm-12 col-md-3 item-pedido">{{ perfume.nombre }}</h3>
+                        <h3 class="col-sm-12 col-md-2 item-pedido">{{ perfume.precioVenta | currency: 'CRC': '₡' }}</h3>
+                        <div class="col-sm-12 col-md-2 item-pedido">
+                            <button type="button" class="btn btn-danger" aria-label="Quitar uno" (click)="restarCantidad(i)"><strong>-</strong></button>
+                            <input class="cantidad" name="txtCantidad" #txtCantidad matTooltip="Editar Cantidad de Perfumes" 
+                            type="number" value="{{ lstConceptos[i].cantidad }}" (change)="actualizarLista($event, i)">
+                            <button type="button" class="btn btn-success btn-add" aria-label="Agregar uno" (click)="addCantidad(i)"><strong>+</strong></button>
+                        </div>                        
+                        <h3 class="col-sm-12 col-md-2 item-pedido">{{ lstConceptos[i].cantidad * perfume.precioVenta | currency: 'CRC': '₡' }}</h3>
+                        <i matTooltip="Eliminar Perfume" role="button" tabindex="0" aria-label="Eliminar perfume" (keydown.enter)="eliminarArticulo(i)" class="col-sm-12 col-md-1 fa-solid fa-trash-can icon item-pedido"
+                            (click)="eliminarArticulo(i)"></i>
+
+                    </div>
+                    <hr>
+                </div>  
+
+                <p class="text-center my-4" *ngIf="lstPerfumes.length === 0">El carrito está vacío.</p>
+
+                <div class="total">
+                    <h2>TOTAL:  {{ total | currency: 'CRC': '₡'  }} </h2>
+                </div>
+
+            </div>
+            <div class="card-footer" *ngIf="client == null && lstPerfumes.length > 0">
+                <h2>Para continuar la compra selecciona una opción</h2>
+            </div>
+            <div class="card-footer" *ngIf="client == null && lstPerfumes.length > 0">
+                <button class="btn btn-success me-2" routerLink="/cliente">Registrarse</button>
+                <button class="btn btn-primary ms-2" routerLink="/login">Iniciar Sesión</button>
+            </div>
+            <div class="card-footer" *ngIf="client != null && lstPerfumes.length > 0">
+                <button class="btn btn-primary ms-2" [disabled]="enviando" (click)="confirmOrder()">Confirmar Pedido</button>
+            </div>
+
+        </div>
+    </div>
+
+</div>

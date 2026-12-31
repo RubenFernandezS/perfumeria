@@ -1,0 +1,37 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace WS_EDU.Model
+{
+    public class Pedido
+    {
+        public const string Pendiente = "Pendiente";
+        public const string Enviado = "Enviado";
+
+        public int IdFactura { get; set; }
+        public int IdCliente { get; set; }
+        public DateTime Fecha { get; set; }
+        public decimal Total { get; set; }
+        public string Estado { get; set; } = Pendiente;
+        public List<Concepto> LstConceptos { get; set; } = new();
+    }
+
+    /// <summary>Lo único que el comprador decide. Cliente, precios, fecha y total los pone el servidor.</summary>
+    public class PedidoNuevo
+    {
+        [Required, MinLength(1), MaxLength(100)]
+        public List<ArticuloPedido> LstConceptos { get; set; } = new();
+    }
+
+    public class ArticuloPedido
+    {
+        [Range(1, int.MaxValue)] public int IdPerfume { get; set; }
+        [Range(1, 1000)] public int Cantidad { get; set; }
+    }
+
+    public class PedidoEdicion
+    {
+        [Range(1, int.MaxValue)] public int IdFactura { get; set; }
+        public DateTime Fecha { get; set; }
+        [Required, RegularExpression("Pendiente|Enviado")] public string Estado { get; set; } = "";
+    }
+}

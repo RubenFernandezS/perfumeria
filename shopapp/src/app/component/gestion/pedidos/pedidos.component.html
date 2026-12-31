@@ -1,0 +1,50 @@
+
+<div class="d-flex justify-content-center">
+   
+</div>
+
+<div *ngIf="loading ">
+    <mat-progress-bar class="progress-bar" color="accent" mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+</div>
+
+<section id="pedidos" *ngIf="!loading">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card my-4">
+                    <div class="card-header">
+                        <h3><strong>Lista de Pedidos</strong></h3>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-secondary table-striped">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>#Id</th>
+                                    <th>Id Cliente</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let pedido of lstPedidos; let i = index">
+                                    <td>{{ pedido.idFactura }}</td>
+                                    <td>{{ pedido.idCliente }}</td>
+                                    <td>{{ pedido.fecha | date: 'dd/MM/y' }}</td>
+                                    <td>{{ pedido.total | currency: 'CRC': '₡' }}</td>
+                                    <td>{{ pedido.estado }}</td>                                    
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm " aria-label="Editar pedido" (click)="getPedido(pedido)"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        <button type="button" class="btn btn-sm text-danger" aria-label="Eliminar pedido" (click)="deletePedido(pedido.idFactura)"><i class="fa-solid fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>    
+</section>
+
