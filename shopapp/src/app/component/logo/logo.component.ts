@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /** El frasco de la marca, del color del texto que lo rodea. */
 @Component({
@@ -9,6 +9,8 @@ import { Component, Input } from '@angular/core';
     <path fill-rule="evenodd" d="M11 19h26a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7V26a7 7 0 0 1 7-7zm0 4a3 3 0 0 0-3 3v9c5-4 10-4 16 0s11 4 16 0v-9a3 3 0 0 0-3-3z" />
   </svg>`,
   styles: [':host { display: flex; flex: none }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LogoComponent {
   @Input() alto = 44;

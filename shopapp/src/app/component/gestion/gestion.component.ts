@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { GestionDatosService } from './gestion-datos.service';
@@ -7,7 +7,9 @@ import { GestionDatosService } from './gestion-datos.service';
   selector: 'app-gestion',
   templateUrl: './gestion.component.html',
   styleUrls: ['./gestion.component.css'],
-  providers: [GestionDatosService],
+    providers: [GestionDatosService],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class GestionComponent implements OnInit, OnDestroy {
   private navegacion: Subscription;

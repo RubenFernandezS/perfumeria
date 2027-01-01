@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Perfume } from 'src/app/model/perfume';
 import { CarritoComprasService } from 'src/app/services/carrito-compras.service';
@@ -8,6 +8,8 @@ import { CarritoComprasService } from 'src/app/services/carrito-compras.service'
   selector: 'app-celda-perfume',
   templateUrl: './celda-perfume.component.html',
   styleUrls: ['./celda-perfume.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class CeldaPerfumeComponent {
   @Input() perfume: Perfume;

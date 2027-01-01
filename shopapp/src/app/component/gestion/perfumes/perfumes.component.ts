@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Perfume } from 'src/app/model/perfume';
 import { EXISTENCIAS_BAJAS, GENEROS, contenido } from 'src/app/shared/perfumes';
 import { GestionDatosService } from '../gestion-datos.service';
@@ -7,6 +7,8 @@ import { GestionDatosService } from '../gestion-datos.service';
   selector: 'app-perfumes',
   templateUrl: './perfumes.component.html',
   styleUrls: ['./perfumes.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PerfumesComponent {
   public readonly generos = GENEROS;

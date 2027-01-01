@@ -4,57 +4,70 @@
       <h1>{{ titulo }}</h1>
       <app-aviso-gestion>Cada cuadro es un frasco del pedido.</app-aviso-gestion>
     </div>
-    <div class="filtros" role="group" aria-label="Qué pedidos mostrar" *ngIf="datos.pedidos">
-      <button
-        type="button"
-        class="pildora"
-        *ngFor="let opcion of opciones"
-        [class.llena]="filtro === opcion.estado"
-        [attr.aria-pressed]="filtro === opcion.estado"
-        (click)="elegir(opcion.estado)"
-      >
-        {{ opcion.texto }} {{ cuantos(opcion.estado) }}
-      </button>
-    </div>
-  </div>
-
-  <table class="tabla" *ngIf="visibles.length">
-    <thead>
-      <tr>
-        <th scope="col">Pedido</th>
-        <th scope="col">Cliente</th>
-        <th scope="col">Fecha</th>
-        <th scope="col">Frascos</th>
-        <th scope="col" class="numero">Total</th>
-        <th scope="col">Estado</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let pedido of visibles; trackBy: porId">
-        <th scope="row"><a [routerLink]="['/gestion/pedidos', pedido.idFactura]">Pedido {{ pedido.idFactura }}</a></th>
-        <td class="cliente">{{ pedido.nombreCliente || pedido.idCliente }}</td>
-        <td class="fecha">{{ fecha(pedido) }}</td>
-        <td class="frascos">
-          <span role="img" [attr.aria-label]="contenido(pedido)">
-            <span *ngFor="let perfume of frascos(pedido)" [style.background]="perfume?.color"><img [appFoto]="perfume?.rutaImagen" alt="" /></span>
-            <b *ngIf="unidades(pedido) > maximo">+{{ unidades(pedido) - maximo }}</b>
-          </span>
-        </td>
-        <td class="numero"><strong>{{ pedido.total | precio }}</strong></td>
-        <td class="estado">
+    @if (datos.pedidos) {
+      <div class="filtros" role="group" aria-label="Qué pedidos mostrar">
+        @for (opcion of opciones; track opcion.estado) {
           <button
             type="button"
             class="pildora"
-            *ngIf="pedido.estado === 'Pendiente'; else enviado"
-            [disabled]="guardando"
-            [attr.aria-label]="'Marcar el pedido ' + pedido.idFactura + ' como enviado'"
-            (click)="enviar(pedido)"
+            [class.llena]="filtro === opcion.estado"
+            [attr.aria-pressed]="filtro === opcion.estado"
+            (click)="elegir(opcion.estado)"
           >
-            Marcar como enviado
+            {{ opcion.texto }} {{ cuantos(opcion.estado) }}
           </button>
-          <ng-template #enviado>{{ pedido.estado }}</ng-template>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+        }
+      </div>
+    }
+  </div>
+
+  @if (visibles.length) {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Pedido</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Frascos</th>
+          <th scope="col" class="numero">Total</th>
+          <th scope="col">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pedido of visibles; track pedido.idFactura) {
+          <tr>
+            <th scope="row"><a [routerLink]="['/gestion/pedidos', pedido.idFactura]">Pedido {{ pedido.idFactura }}</a></th>
+            <td class="cliente">{{ pedido.nombreCliente || pedido.idCliente }}</td>
+            <td class="fecha">{{ fecha(pedido) }}</td>
+            <td class="frascos">
+              <span role="img" [attr.aria-label]="contenido(pedido)">
+                @for (perfume of frascos(pedido); track $index) {
+                  <span [style.background]="perfume?.color"><img [appFoto]="perfume?.rutaImagen" alt="" /></span>
+                }
+                @if (unidades(pedido) > maximo) {
+                  <b>+{{ unidades(pedido) - maximo }}</b>
+                }
+              </span>
+            </td>
+            <td class="numero"><strong>{{ pedido.total | precio }}</strong></td>
+            <td class="estado">
+              @if (pedido.estado === 'Pendiente') {
+                <button
+                  type="button"
+                  class="pildora"
+                  [disabled]="guardando"
+                  [attr.aria-label]="'Marcar el pedido ' + pedido.idFactura + ' como enviado'"
+                  (click)="enviar(pedido)"
+                >
+                  Marcar como enviado
+                </button>
+              } @else {
+                {{ pedido.estado }}
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </main>

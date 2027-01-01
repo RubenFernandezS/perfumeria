@@ -7,37 +7,41 @@
     <a class="pildora llena grande" routerLink="/gestion/perfumes/nuevo">Agregar perfume</a>
   </div>
 
-  <table class="tabla" *ngIf="datos.perfumes?.length">
-    <thead>
-      <tr>
-        <th scope="col">Perfume</th>
-        <th scope="col">Familia</th>
-        <th scope="col">Para</th>
-        <th scope="col">Contenido</th>
-        <th scope="col" class="numero">Precio</th>
-        <th scope="col" class="numero">Costo</th>
-        <th scope="col" class="numero">Quedan</th>
-        <th scope="col"><span class="solo-lector">Editar</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let perfume of enOrden">
-        <th scope="row">
-          <span class="foto" [style.background]="perfume.color"><img [appFoto]="perfume.rutaImagen" alt="" /></span>
-          <span>
-            <strong>{{ perfume.nombre }}</strong><br />{{ perfume.marca }}<ng-container *ngIf="perfume.estado !== 'Activo'">, inactivo</ng-container>
-          </span>
-        </th>
-        <td class="solo-ancho">{{ perfume.familia || 'Sin familia' }}</td>
-        <td class="solo-ancho genero">{{ generos[perfume.genero] || perfume.genero }}</td>
-        <td class="solo-ancho">{{ contenido(perfume) }}</td>
-        <td class="numero precio"><strong>{{ perfume.precioVenta | precio }}</strong></td>
-        <td class="numero solo-ancho">{{ perfume.precioCompra | precio }}</td>
-        <td class="numero quedan" [class.pocas]="perfume.stock <= bajas">{{ perfume.stock }}</td>
-        <td class="numero editar">
-          <a [routerLink]="['/gestion/perfumes', perfume.id]" [attr.aria-label]="'Editar ' + perfume.nombre">Editar</a>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  @if (datos.perfumes?.length) {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Perfume</th>
+          <th scope="col">Familia</th>
+          <th scope="col">Para</th>
+          <th scope="col">Contenido</th>
+          <th scope="col" class="numero">Precio</th>
+          <th scope="col" class="numero">Costo</th>
+          <th scope="col" class="numero">Quedan</th>
+          <th scope="col"><span class="solo-lector">Editar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (perfume of enOrden; track perfume.id) {
+          <tr>
+            <th scope="row">
+              <span class="foto" [style.background]="perfume.color"><img [appFoto]="perfume.rutaImagen" alt="" /></span>
+              <span>
+                <strong>{{ perfume.nombre }}</strong><br />{{ perfume.marca }}{{ perfume.estado === 'Activo' ? '' : ', inactivo' }}
+              </span>
+            </th>
+            <td class="solo-ancho">{{ perfume.familia || 'Sin familia' }}</td>
+            <td class="solo-ancho genero">{{ generos[perfume.genero] || perfume.genero }}</td>
+            <td class="solo-ancho">{{ contenido(perfume) }}</td>
+            <td class="numero precio"><strong>{{ perfume.precioVenta | precio }}</strong></td>
+            <td class="numero solo-ancho">{{ perfume.precioCompra | precio }}</td>
+            <td class="numero quedan" [class.pocas]="perfume.stock <= bajas">{{ perfume.stock }}</td>
+            <td class="numero editar">
+              <a [routerLink]="['/gestion/perfumes', perfume.id]" [attr.aria-label]="'Editar ' + perfume.nombre">Editar</a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </main>

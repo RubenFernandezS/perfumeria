@@ -1,18 +1,40 @@
-<div class="barra" *ngIf="demo">
-  <span *ngIf="!enGestion">Tienda de demostración. Ningún pedido se cobra ni se entrega.</span>
-  <span *ngIf="enGestion">Tienda de demostración. Los cambios que haga se borran cada {{ demo.horasReinicio }} horas.</span>
-  <a routerLink="/login" *ngIf="sesionLista && !client">Entrar como cliente o administrador</a>
-</div>
+@if (demo) {
+  <div class="barra">
+    @if (!enGestion) {
+      <span>Tienda de demostración. Ningún pedido se cobra ni se entrega.</span>
+    }
+    @if (enGestion) {
+      <span>Tienda de demostración. Los cambios que haga se borran cada {{ demo.horasReinicio }} horas.</span>
+    }
+    @if (sesionLista && !client) {
+      <a routerLink="/login">Entrar como cliente o administrador</a>
+    }
+  </div>
+}
 <header>
   <a routerLink="/" class="marca" aria-label="Perfumería, ir a la portada"><app-logo></app-logo>Perfumería</a>
   <nav aria-label="Principal">
-    <span class="nombre" *ngIf="client">{{ client.name }}</span>
-    <a routerLink="/" fragment="catalogo" class="solo-ancho" *ngIf="!enGestion">Catálogo</a>
-    <a routerLink="/" *ngIf="enGestion">Ver la tienda</a>
-    <a routerLink="/gestion" *ngIf="!enGestion && client?.rol === 'admin'">Gestión</a>
+    @if (client) {
+      <span class="nombre">{{ client.name }}</span>
+    }
+    @if (!enGestion) {
+      <a routerLink="/" fragment="catalogo" class="solo-ancho">Catálogo</a>
+    }
+    @if (enGestion) {
+      <a routerLink="/">Ver la tienda</a>
+    }
+    @if (!enGestion && client?.rol === 'admin') {
+      <a routerLink="/gestion">Gestión</a>
+    }
     <!-- En el celular ya está en la barra de la demostración -->
-    <a routerLink="/login" [class.solo-ancho]="demo" *ngIf="sesionLista && !client">Entrar</a>
-    <button type="button" class="enlace" *ngIf="client" (click)="logout()">Salir</button>
-    <a routerLink="/pedido" class="pildora" *ngIf="!enGestion">Carrito: {{ carrito.unidades }}</a>
+    @if (sesionLista && !client) {
+      <a routerLink="/login" [class.solo-ancho]="demo">Entrar</a>
+    }
+    @if (client) {
+      <button type="button" class="enlace" (click)="logout()">Salir</button>
+    }
+    @if (!enGestion) {
+      <a routerLink="/pedido" class="pildora">Carrito: {{ carrito.unidades }}</a>
+    }
   </nav>
 </header>

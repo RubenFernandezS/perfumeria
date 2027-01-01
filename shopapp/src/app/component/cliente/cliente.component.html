@@ -1,33 +1,39 @@
 <main>
-  <div class="cabecera" *ngIf="demo">
-    <div>
-      <h1>No hace falta registrarse</h1>
-      <p>En la demostración no se crean cuentas ni se piden datos personales. <a routerLink="/login">Elija cómo entrar</a></p>
+  @if (demo) {
+    <div class="cabecera">
+      <div>
+        <h1>No hace falta registrarse</h1>
+        <p>En la demostración no se crean cuentas ni se piden datos personales. <a routerLink="/login">Elija cómo entrar</a></p>
+      </div>
     </div>
-  </div>
+  }
 
-  <ng-container *ngIf="demo === null">
+  @if (demo === null) {
     <div class="cabecera"><h1>Cree su cuenta</h1></div>
     <form class="formulario datos-cliente" [formGroup]="clientForm" (ngSubmit)="createClient()">
       <div class="grupo">
-        <label class="campo" *ngFor="let campo of campos">
-          {{ campo.etiqueta }}
-          <input class="caja" [type]="campo.tipo || 'text'" [formControlName]="campo.nombre" [attr.autocomplete]="campo.auto" />
-          <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
-        </label>
+        @for (campo of campos; track campo) {
+          <label class="campo">
+            {{ campo.etiqueta }}
+            <input class="caja" [type]="campo.tipo || 'text'" [formControlName]="campo.nombre" [attr.autocomplete]="campo.auto" />
+            <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
+          </label>
+        }
       </div>
       <h2>Dirección de entrega</h2>
       <div class="grupo">
-        <label class="campo" *ngFor="let campo of camposDireccion">
-          {{ campo.etiqueta }}
-          <input class="caja" type="text" [formControlName]="campo.nombre" [attr.autocomplete]="campo.auto" />
-          <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
-        </label>
+        @for (campo of camposDireccion; track campo) {
+          <label class="campo">
+            {{ campo.etiqueta }}
+            <input class="caja" type="text" [formControlName]="campo.nombre" [attr.autocomplete]="campo.auto" />
+            <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
+          </label>
+        }
       </div>
       <div class="acciones">
         <button type="submit" class="pildora llena grande" [disabled]="clientForm.invalid || loading">Crear la cuenta</button>
         <button type="button" class="enlace" (click)="close()">Cancelar</button>
       </div>
     </form>
-  </ng-container>
+  }
 </main>

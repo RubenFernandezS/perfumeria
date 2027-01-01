@@ -1,23 +1,28 @@
 <main>
   <section class="entrada">
     <h1>Elija su perfume por cómo huele</h1>
-    <p *ngIf="perfumes.length">
-      {{ perfumes.length }} perfumes de {{ marcas.length }} marcas<ng-container *ngIf="familias.length">, reunidos por familia de olor</ng-container>.
-      El precio ya incluye el IVA.
-    </p>
+    @if (perfumes.length) {
+      <p>
+        {{ perfumes.length }} perfumes de {{ marcas.length }} marcas{{ familias.length ? ', reunidos por familia de olor' : '' }}.
+        El precio ya incluye el IVA.
+      </p>
+    }
   </section>
 
-  <section class="tiras" aria-label="Algunos perfumes" *ngIf="destacados.length">
-    <a
-      *ngFor="let perfume of destacados"
-      [routerLink]="['/perfume', perfume.id]"
-      [style.background]="perfume.color"
-      [attr.aria-label]="'Ver ' + perfume.nombre + ', ' + perfume.marca"
-    >
-      <span class="dato"><strong>{{ perfume.nombre }}</strong>{{ perfume.notasSalida }}</span>
-      <img [src]="perfume.rutaImagen" alt="" />
-    </a>
-  </section>
+  @if (destacados.length) {
+    <section class="tiras" aria-label="Algunos perfumes">
+      @for (perfume of destacados; track perfume.id) {
+        <a
+          [routerLink]="['/perfume', perfume.id]"
+          [style.background]="perfume.color"
+          [attr.aria-label]="'Ver ' + perfume.nombre + ', ' + perfume.marca"
+        >
+          <span class="dato"><strong>{{ perfume.nombre }}</strong>{{ perfume.notasSalida }}</span>
+          <img [src]="perfume.rutaImagen" alt="" />
+        </a>
+      }
+    </section>
+  }
 
   <section id="catalogo" class="filtros">
     <h2>¿A qué quiere oler?</h2>
@@ -30,37 +35,52 @@
         Marca
         <select class="caja" name="marca" [(ngModel)]="marca" (ngModelChange)="filtrar()">
           <option value="">Todas</option>
-          <option *ngFor="let nombre of marcas" [value]="nombre">{{ nombre }}</option>
+          @for (nombre of marcas; track nombre) {
+            <option [value]="nombre">{{ nombre }}</option>
+          }
         </select>
       </label>
     </div>
-    <div class="familias" role="group" aria-label="Familia de olor" *ngIf="familias.length">
-      <button type="button" [attr.aria-pressed]="!familia" (click)="elegirFamilia('')">
-        <strong>Todos</strong>los {{ perfumes.length }} perfumes
-      </button>
-      <button
-        type="button"
-        *ngFor="let opcion of familias"
-        [attr.aria-pressed]="familia === opcion.nombre"
-        (click)="elegirFamilia(opcion.nombre)"
-      >
-        <strong>{{ opcion.nombre }}</strong>{{ opcion.pista }}
-      </button>
-    </div>
+    @if (familias.length) {
+      <div class="familias" role="group" aria-label="Familia de olor">
+        <button type="button" [attr.aria-pressed]="!familia" (click)="elegirFamilia('')">
+          <strong>Todos</strong>los {{ perfumes.length }} perfumes
+        </button>
+        @for (opcion of familias; track opcion.nombre) {
+          <button
+            type="button"
+            [attr.aria-pressed]="familia === opcion.nombre"
+            (click)="elegirFamilia(opcion.nombre)"
+          >
+            <strong>{{ opcion.nombre }}</strong>{{ opcion.pista }}
+          </button>
+        }
+      </div>
+    }
   </section>
 
-  <p class="mensaje" role="status" *ngIf="loading && !perfumes.length">Cargando los perfumes…</p>
-  <p class="mensaje" role="alert" *ngIf="error && !perfumes.length">
-    {{ error }} <button type="button" class="enlace" (click)="cargar()">Intentar de nuevo</button>
-  </p>
+  @if (loading && !perfumes.length) {
+    <p class="mensaje" role="status">Cargando los perfumes…</p>
+  }
+  @if (error && !perfumes.length) {
+    <p class="mensaje" role="alert">
+      {{ error }} <button type="button" class="enlace" (click)="cargar()">Intentar de nuevo</button>
+    </p>
+  }
 
   <section class="muro" aria-label="Perfumes" [class.recortado]="recortado" [style.--columnas]="columnas">
-    <app-celda-perfume *ngFor="let perfume of filtrados; trackBy: porId" [perfume]="perfume"></app-celda-perfume>
+    @for (perfume of filtrados; track perfume.id) {
+      <app-celda-perfume [perfume]="perfume"></app-celda-perfume>
+    }
   </section>
-  <p class="ver-todos" *ngIf="recortado">
-    <button type="button" class="pildora llena grande" (click)="verTodos()">Ver los {{ perfumes.length }} perfumes</button>
-  </p>
-  <p class="mensaje" role="status" *ngIf="perfumes.length && !filtrados.length">
-    Ningún perfume coincide. <button type="button" class="enlace" (click)="limpiar()">Quitar los filtros</button>
-  </p>
+  @if (recortado) {
+    <p class="ver-todos">
+      <button type="button" class="pildora llena grande" (click)="verTodos()">Ver los {{ perfumes.length }} perfumes</button>
+    </p>
+  }
+  @if (perfumes.length && !filtrados.length) {
+    <p class="mensaje" role="status">
+      Ningún perfume coincide. <button type="button" class="enlace" (click)="limpiar()">Quitar los filtros</button>
+    </p>
+  }
 </main>

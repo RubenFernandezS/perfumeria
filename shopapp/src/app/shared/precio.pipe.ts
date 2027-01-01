@@ -6,7 +6,10 @@ export function precio(monto: number): string {
   return '₡' + entero.replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (decimales === '00' ? '' : ',' + decimales);
 }
 
-@Pipe({ name: 'precio' })
+@Pipe({
+  name: 'precio',
+  standalone: false,
+})
 export class PrecioPipe implements PipeTransform {
   transform = precio;
 }

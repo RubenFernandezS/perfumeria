@@ -5,6 +5,7 @@
   --rosado: #f0d1cf;
   --linea: #24380a33;
   --margen: clamp(20px, 3.4vw, 48px);
+  --letra: "Ysabeau Office", "Gill Sans", "Trebuchet MS", sans-serif;
 }
 
 html,
@@ -16,7 +17,7 @@ body {
   margin: 0;
   background: #fff;
   color: var(--tinta);
-  font: 400 19px/1.35 "Ysabeau Office", "Gill Sans", "Trebuchet MS", sans-serif;
+  font: 400 19px/1.35 var(--letra);
 }
 
 *,
@@ -384,15 +385,15 @@ input[type="color"].caja {
 }
 
 .mat-mdc-snack-bar-container {
-  --mdc-snackbar-container-color: #24380a;
-  --mdc-snackbar-supporting-text-color: #fff;
-  --mdc-snackbar-supporting-text-font: inherit;
-  --mdc-snackbar-supporting-text-size: 18px;
+  --mat-snack-bar-container-color: #24380a;
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-supporting-text-font: var(--letra);
+  --mat-snack-bar-supporting-text-size: 18px;
   --mat-snack-bar-button-color: #fff;
 }
 
 .mat-mdc-snack-bar-container .mat-mdc-button {
-  --mdc-typography-button-font-family: inherit;
+  --mat-button-text-label-text-font: var(--letra);
   font-size: 18px;
 }
 

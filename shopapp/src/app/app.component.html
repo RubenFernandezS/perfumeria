@@ -1,7 +1,11 @@
 <app-header [enGestion]="enGestion"></app-header>
 <router-outlet></router-outlet>
-<app-footer *ngIf="!enGestion"></app-footer>
-<div class="aviso-inactividad" role="alert" *ngIf="avisoInactividad">
-  Cerramos su sesión por inactividad. Su carrito sigue guardado.
-  <button type="button" class="enlace" (click)="avisoInactividad = false">Entendido</button>
-</div>
+@if (!enGestion) {
+  <app-footer></app-footer>
+}
+@if (avisoInactividad) {
+  <div class="aviso-inactividad" role="alert">
+    Cerramos su sesión por inactividad. Su carrito sigue guardado.
+    <button type="button" class="enlace" (click)="avisoInactividad = false">Entendido</button>
+  </div>
+}

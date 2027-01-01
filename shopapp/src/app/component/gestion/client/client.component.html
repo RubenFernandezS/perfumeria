@@ -1,82 +1,98 @@
-<main *ngIf="!client">
-  <div class="cabecera">
-    <div>
-      <h1>{{ datos.clientes ? datos.clientes.length + ' cuentas' : 'Cargando las cuentas…' }}</h1>
-      <app-aviso-gestion><ng-container *ngIf="demo">En la demostración solo se pueden consultar.</ng-container></app-aviso-gestion>
+@if (!client) {
+  <main>
+    <div class="cabecera">
+      <div>
+        <h1>{{ datos.clientes ? datos.clientes.length + ' cuentas' : 'Cargando las cuentas…' }}</h1>
+        <app-aviso-gestion>{{ demo ? 'En la demostración solo se pueden consultar.' : '' }}</app-aviso-gestion>
+      </div>
     </div>
-  </div>
-  <table class="tabla" *ngIf="datos.clientes?.length">
-    <thead>
-      <tr>
-        <th scope="col">Nombre</th>
-        <th scope="col">Correo</th>
-        <th scope="col">Teléfono</th>
-        <th scope="col">Dirección</th>
-        <th scope="col">Cédula</th>
-        <th scope="col">Tipo</th>
-        <th scope="col" *ngIf="!demo"><span class="solo-lector">Acciones</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let cliente of datos.clientes">
-        <th scope="row"><strong>{{ cliente.name }} {{ cliente.apellido }}</strong></th>
-        <td class="correo">{{ cliente.email }}</td>
-        <td class="telefono">{{ cliente.telefono }}</td>
-        <td class="direccion">
-          <ng-container *ngIf="cliente.address as direccion">
-            {{ direccion.distrito }}, {{ direccion.canton }}, {{ direccion.provincia }}<br />
-            {{ direccion.detalles }}. Código postal {{ direccion.codigoPostal }}
-          </ng-container>
-        </td>
-        <td class="cedula">{{ cliente.idcliente }}</td>
-        <td class="tipo">{{ cliente.rol === 'admin' ? 'Administrador' : 'Cliente' }}<ng-container *ngIf="cliente.estado !== 'Activo'">, inactivo</ng-container></td>
-        <td class="acciones" *ngIf="!demo">
-          <button type="button" class="enlace" [attr.aria-label]="'Editar a ' + cliente.name" (click)="editar(cliente)">Editar</button>
-          <button type="button" class="enlace" [attr.aria-label]="'Eliminar a ' + cliente.name" (click)="eliminar(cliente)">Eliminar</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</main>
+    @if (datos.clientes?.length) {
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Correo</th>
+            <th scope="col">Teléfono</th>
+            <th scope="col">Dirección</th>
+            <th scope="col">Cédula</th>
+            <th scope="col">Tipo</th>
+            @if (!demo) {
+              <th scope="col"><span class="solo-lector">Acciones</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (cliente of datos.clientes; track cliente.idcliente) {
+            <tr>
+              <th scope="row"><strong>{{ cliente.name }} {{ cliente.apellido }}</strong></th>
+              <td class="correo">{{ cliente.email }}</td>
+              <td class="telefono">{{ cliente.telefono }}</td>
+              <td class="direccion">
+                @if (cliente.address; as direccion) {
+                  {{ direccion.distrito }}, {{ direccion.canton }}, {{ direccion.provincia }}<br />
+                  {{ direccion.detalles }}. Código postal {{ direccion.codigoPostal }}
+                }
+              </td>
+              <td class="cedula">{{ cliente.idcliente }}</td>
+              <td class="tipo">{{ cliente.rol === 'admin' ? 'Administrador' : 'Cliente' }}{{ cliente.estado === 'Activo' ? '' : ', inactivo' }}</td>
+              @if (!demo) {
+                <td class="acciones">
+                  <button type="button" class="enlace" [attr.aria-label]="'Editar a ' + cliente.name" (click)="editar(cliente)">Editar</button>
+                  <button type="button" class="enlace" [attr.aria-label]="'Eliminar a ' + cliente.name" (click)="eliminar(cliente)">Eliminar</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </main>
+}
 
-<main *ngIf="client">
-  <div class="cabecera">
-    <div>
-      <button type="button" class="enlace" (click)="client = null"><span aria-hidden="true">←</span> Volver a los clientes</button>
-      <h1>{{ client.name }} {{ client.apellido }}</h1>
+@if (client) {
+  <main>
+    <div class="cabecera">
+      <div>
+        <button type="button" class="enlace" (click)="client = null"><span aria-hidden="true">←</span> Volver a los clientes</button>
+        <h1>{{ client.name }} {{ client.apellido }}</h1>
+      </div>
     </div>
-  </div>
-  <form class="formulario datos-cliente" [formGroup]="clientForm" (ngSubmit)="guardar()">
-    <div class="grupo">
-      <label class="campo" *ngFor="let campo of campos">
-        {{ campo.etiqueta }}
-        <input class="caja" [type]="campo.tipo || 'text'" [formControlName]="campo.nombre" autocomplete="off" />
-        <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
-      </label>
-      <label class="campo">
-        Contraseña nueva; vacía, no cambia
-        <input class="caja" type="password" formControlName="contrasenia" autocomplete="new-password" />
-        <app-error-campo [control]="clientForm.get('contrasenia')"></app-error-campo>
-      </label>
-      <label class="campo">
-        Estado
-        <select class="caja" formControlName="estado">
-          <option>Activo</option>
-          <option>Inactivo</option>
-        </select>
-      </label>
-    </div>
-    <h2>Dirección de entrega</h2>
-    <div class="grupo">
-      <label class="campo" *ngFor="let campo of camposDireccion">
-        {{ campo.etiqueta }}
-        <input class="caja" type="text" [formControlName]="campo.nombre" autocomplete="off" />
-        <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
-      </label>
-    </div>
-    <div class="acciones">
-      <button type="submit" class="pildora llena grande" [disabled]="clientForm.invalid || guardando">Guardar cambios</button>
-      <button type="button" class="enlace" (click)="client = null">Cancelar</button>
-    </div>
-  </form>
-</main>
+    <form class="formulario datos-cliente" [formGroup]="clientForm" (ngSubmit)="guardar()">
+      <div class="grupo">
+        @for (campo of campos; track campo) {
+          <label class="campo">
+            {{ campo.etiqueta }}
+            <input class="caja" [type]="campo.tipo || 'text'" [formControlName]="campo.nombre" autocomplete="off" />
+            <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
+          </label>
+        }
+        <label class="campo">
+          Contraseña nueva; vacía, no cambia
+          <input class="caja" type="password" formControlName="contrasenia" autocomplete="new-password" />
+          <app-error-campo [control]="clientForm.get('contrasenia')"></app-error-campo>
+        </label>
+        <label class="campo">
+          Estado
+          <select class="caja" formControlName="estado">
+            <option>Activo</option>
+            <option>Inactivo</option>
+          </select>
+        </label>
+      </div>
+      <h2>Dirección de entrega</h2>
+      <div class="grupo">
+        @for (campo of camposDireccion; track campo) {
+          <label class="campo">
+            {{ campo.etiqueta }}
+            <input class="caja" type="text" [formControlName]="campo.nombre" autocomplete="off" />
+            <app-error-campo [control]="clientForm.get(campo.nombre)"></app-error-campo>
+          </label>
+        }
+      </div>
+      <div class="acciones">
+        <button type="submit" class="pildora llena grande" [disabled]="clientForm.invalid || guardando">Guardar cambios</button>
+        <button type="button" class="enlace" (click)="client = null">Cancelar</button>
+      </div>
+    </form>
+  </main>
+}

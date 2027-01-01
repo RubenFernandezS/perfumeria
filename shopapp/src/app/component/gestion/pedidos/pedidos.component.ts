@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Pedido } from 'src/app/model/pedido';
 import { Perfume } from 'src/app/model/perfume';
 import { PedidoService } from 'src/app/services/pedido.service';
@@ -9,6 +9,8 @@ import { GestionDatosService } from '../gestion-datos.service';
   selector: 'app-pedidos',
   templateUrl: './pedidos.component.html',
   styleUrls: ['./pedidos.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PedidosComponent {
   public readonly opciones = [
@@ -42,10 +44,6 @@ export class PedidosComponent {
   elegir(estado: string) {
     this.filtro = estado;
     this.datos.aviso = null;
-  }
-
-  porId(_: number, pedido: Pedido) {
-    return pedido.idFactura;
   }
 
   fecha = (pedido: Pedido) => fechaCorta(pedido.fecha);

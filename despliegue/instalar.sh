@@ -149,7 +149,7 @@ cat > $LIMITE <<'TXT'
 limit_req_zone $binary_remote_addr zone=perfumeria:10m rate=10r/s;
 map $uri $perfumeria_cache {
     default "no-cache";
-    "~^/perfumeria/[^/]+\.[0-9a-f]{16}\.(js|css)$" "public, max-age=31536000, immutable";
+    "~^/perfumeria/[^/]+-[0-9A-Z]{8}\.(js|css)$" "public, max-age=31536000, immutable";
 }
 TXT
 mkdir -p /etc/nginx/snippets

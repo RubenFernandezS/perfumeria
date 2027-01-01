@@ -1,10 +1,12 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 
 /** Dice qué le falta a un campo, cuando la persona ya pasó por él. */
 @Component({
   selector: 'app-error-campo',
-  template: `<span class="error" role="alert" *ngIf="control?.invalid && control.touched">{{ mensaje }}</span>`,
+  template: `@if (control?.invalid && control.touched) {<span class="error" role="alert">{{ mensaje }}</span>}`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ErrorCampoComponent {
   @Input() control: AbstractControl;

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   MatSnackBar,
   MatSnackBarRef,
@@ -24,6 +24,8 @@ import { precio } from 'src/app/shared/precio.pipe';
   selector: 'app-pedido',
   templateUrl: './pedido.component.html',
   styleUrls: ['./pedido.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class PedidoComponent implements OnInit, OnDestroy {
   public lstPerfumes: Perfume[];

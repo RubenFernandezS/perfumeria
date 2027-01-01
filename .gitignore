@@ -3,3 +3,4 @@ edu-final-data.sql
 respaldo-original/
 *.tar.gz
 instalador/
+.claude/

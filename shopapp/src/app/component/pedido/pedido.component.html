@@ -4,47 +4,63 @@
       <div>
         <button type="button" class="enlace" routerLink="/home"><span aria-hidden="true">←</span> Seguir comprando</button>
         <h1>{{ lstPerfumes.length ? 'Su carrito' : 'El carrito está vacío' }}</h1>
-        <p role="status" *ngIf="actualizando">Verificando precios y existencias…</p>
+        @if (actualizando) {
+          <p role="status">Verificando precios y existencias…</p>
+        }
       </div>
     </div>
-    <div class="avisos" role="alert" *ngIf="avisos.length > 0">
-      <p *ngFor="let aviso of avisos">{{ aviso }}</p>
-    </div>
-    <article class="articulo" *ngFor="let perfume of lstPerfumes; let i = index" [style.background]="perfume.color">
-      <img [appFoto]="perfume.rutaImagen" alt="" />
-      <div>
-        <div class="titulo">
-          <div><h2>{{ perfume.nombre }}</h2>{{ perfume.marca }}</div>
-          <button type="button" class="enlace" [attr.aria-label]="'Quitar ' + perfume.nombre + ' del carrito'" (click)="eliminarArticulo(i, $event)">Quitar</button>
-        </div>
-        <div class="controles">
-          <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + perfume.nombre">
-            <button type="button" aria-label="Quitar uno" [disabled]="lstConceptos[i].cantidad <= 1" (click)="restarCantidad(i)">−</button>
-            <span aria-live="polite">{{ lstConceptos[i].cantidad }}</span>
-            <button type="button" aria-label="Agregar uno" (click)="addCantidad(i)">+</button>
+    @if (avisos.length > 0) {
+      <div class="avisos" role="alert">
+        @for (aviso of avisos; track $index) {
+          <p>{{ aviso }}</p>
+        }
+      </div>
+    }
+    @for (perfume of lstPerfumes; track perfume.id; let i = $index) {
+      <article class="articulo" [style.background]="perfume.color">
+        <img [appFoto]="perfume.rutaImagen" alt="" />
+        <div>
+          <div class="titulo">
+            <div><h2>{{ perfume.nombre }}</h2>{{ perfume.marca }}</div>
+            <button type="button" class="enlace" [attr.aria-label]="'Quitar ' + perfume.nombre + ' del carrito'" (click)="eliminarArticulo(i, $event)">Quitar</button>
           </div>
-          <span>{{ perfume.precioVenta | precio }} cada uno</span>
-          <strong>{{ lstConceptos[i].cantidad * perfume.precioVenta | precio }}</strong>
+          <div class="controles">
+            <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + perfume.nombre">
+              <button type="button" aria-label="Quitar uno" [disabled]="lstConceptos[i].cantidad <= 1" (click)="restarCantidad(i)">−</button>
+              <span aria-live="polite">{{ lstConceptos[i].cantidad }}</span>
+              <button type="button" aria-label="Agregar uno" (click)="addCantidad(i)">+</button>
+            </div>
+            <span>{{ perfume.precioVenta | precio }} cada uno</span>
+            <strong>{{ lstConceptos[i].cantidad * perfume.precioVenta | precio }}</strong>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    }
   </div>
 
-  <div class="resumen" *ngIf="lstPerfumes.length > 0">
-    <div>
-      <ng-container *ngIf="hayDesglose">
-        <p class="suma"><span>Subtotal sin IVA</span><span>{{ subtotalSinIva | precio }}</span></p>
-        <p class="suma"><span>IVA incluido</span><span>{{ ivaIncluido | precio }}</span></p>
-      </ng-container>
-      <p class="suma total"><span>Total</span><span>{{ total | precio }}</span></p>
+  @if (lstPerfumes.length > 0) {
+    <div class="resumen">
+      <div>
+        @if (hayDesglose) {
+          <p class="suma"><span>Subtotal sin IVA</span><span>{{ subtotalSinIva | precio }}</span></p>
+          <p class="suma"><span>IVA incluido</span><span>{{ ivaIncluido | precio }}</span></p>
+        }
+        <p class="suma total"><span>Total</span><span>{{ total | precio }}</span></p>
+      </div>
+      @if (client) {
+        <button type="button" class="pildora llena grande" [disabled]="enviando || actualizando" (click)="confirmOrder()">
+          Confirmar el pedido
+        </button>
+      }
+      @if (!client) {
+        <a class="pildora llena grande" routerLink="/login">Entrar para confirmar</a>
+        @if (demo === null) {
+          <a class="pildora grande" routerLink="/cliente">Crear una cuenta</a>
+        }
+      }
+      @if (demo) {
+        <p>Es una demostración: el pedido no se cobra ni se entrega.</p>
+      }
     </div>
-    <button type="button" class="pildora llena grande" *ngIf="client" [disabled]="enviando || actualizando" (click)="confirmOrder()">
-      Confirmar el pedido
-    </button>
-    <ng-container *ngIf="!client">
-      <a class="pildora llena grande" routerLink="/login">Entrar para confirmar</a>
-      <a class="pildora grande" routerLink="/cliente" *ngIf="demo === null">Crear una cuenta</a>
-    </ng-container>
-    <p *ngIf="demo">Es una demostración: el pedido no se cobra ni se entrega.</p>
-  </div>
+  }
 </main>

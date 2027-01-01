@@ -1,66 +1,83 @@
-<main *ngIf="formulario">
-  <div class="vista" [style.background]="valor('color')">
-    <a class="enlace" routerLink="/gestion/perfumes"><span aria-hidden="true">←</span> Volver a los perfumes</a>
-    <p>{{ valor('marca') }}</p>
-    <h1>{{ valor('nombre') || 'Perfume nuevo' }}</h1>
-    <img *ngIf="imagen.fileAsBase64 || perfume" [appFoto]="imagen.fileAsBase64 || perfume.rutaImagen" [alt]="'Frasco de ' + valor('nombre')" />
-  </div>
-
-  <form class="formulario" [formGroup]="formulario" (ngSubmit)="guardar()">
-    <div class="grupo">
-      <label class="campo">Nombre <input class="caja" formControlName="nombre" /><app-error-campo [control]="formulario.get('nombre')"></app-error-campo></label>
-      <label class="campo">Marca <input class="caja" formControlName="marca" /><app-error-campo [control]="formulario.get('marca')"></app-error-campo></label>
+@if (formulario) {
+  <main>
+    <div class="vista" [style.background]="valor('color')">
+      <a class="enlace" routerLink="/gestion/perfumes"><span aria-hidden="true">←</span> Volver a los perfumes</a>
+      <p>{{ valor('marca') }}</p>
+      <h1>{{ valor('nombre') || 'Perfume nuevo' }}</h1>
+      @if (imagen.fileAsBase64 || perfume) {
+        <img [appFoto]="imagen.fileAsBase64 || perfume.rutaImagen" [alt]="'Frasco de ' + valor('nombre')" />
+      }
     </div>
-    <div class="grupo">
-      <label class="campo">
-        Familia de olor
-        <select class="caja" formControlName="familia">
-          <option value="">Sin familia</option>
-          <option *ngFor="let familia of familias" [value]="familia.nombre">{{ familia.nombre }}</option>
-        </select>
-      </label>
-      <label class="campo">
-        Para
-        <select class="caja" formControlName="genero">
-          <option value="" disabled>Elija</option>
-          <option *ngFor="let genero of generos" [value]="genero.valor">{{ genero.texto }}</option>
-        </select>
-        <app-error-campo [control]="formulario.get('genero')"></app-error-campo>
-      </label>
-      <label class="campo corto">Color de fondo <input class="caja" type="color" formControlName="color" /></label>
-    </div>
-    <span class="error" role="alert" *ngIf="formulario.get('color').invalid">Elija un color más claro: el texto no se leería.</span>
-    <div class="grupo">
-      <label class="campo">Al aplicarlo <input class="caja" formControlName="notasSalida" placeholder="Menta, limón y manzana" /><app-error-campo [control]="formulario.get('notasSalida')"></app-error-campo></label>
-      <label class="campo">Cuando se seca <input class="caja" formControlName="notasFondo" placeholder="Vainilla y maderas" /><app-error-campo [control]="formulario.get('notasFondo')"></app-error-campo></label>
-    </div>
-    <label class="campo">Descripción <textarea class="caja" rows="3" formControlName="descripcion"></textarea><app-error-campo [control]="formulario.get('descripcion')"></app-error-campo></label>
-    <div class="grupo">
-      <label class="campo corto">Precio de venta (₡) <input class="caja" type="number" step="any" formControlName="precioVenta" /><app-error-campo [control]="formulario.get('precioVenta')"></app-error-campo></label>
-      <label class="campo corto">Precio de compra (₡) <input class="caja" type="number" step="any" formControlName="precioCompra" /><app-error-campo [control]="formulario.get('precioCompra')"></app-error-campo></label>
-      <label class="campo corto">IVA (%) <input class="caja" type="number" formControlName="iva" /><app-error-campo [control]="formulario.get('iva')"></app-error-campo></label>
-    </div>
-    <div class="grupo">
-      <label class="campo corto">Contenido <input class="caja" formControlName="presentacion" placeholder="100ml" /><app-error-campo [control]="formulario.get('presentacion')"></app-error-campo></label>
-      <label class="campo corto">Existencias <input class="caja" type="number" formControlName="stock" /><app-error-campo [control]="formulario.get('stock')"></app-error-campo></label>
-      <label class="campo corto">
-        Estado
-        <select class="caja" formControlName="estado">
-          <option>Activo</option>
-          <option>Inactivo</option>
-        </select>
-      </label>
-    </div>
-    <p *ngIf="demo">En la demostración no se suben fotos.</p>
-    <label class="campo" *ngIf="demo === null">
-      Foto del frasco, mejor con fondo blanco
-      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="elegirFoto($event)" />
-    </label>
-    <div class="acciones">
-      <button type="submit" class="pildora llena grande" [disabled]="formulario.invalid || procesando || guardando">Guardar perfume</button>
-      <a class="enlace" routerLink="/gestion/perfumes">Cancelar</a>
-      <button type="button" class="enlace eliminar" *ngIf="perfume" [disabled]="guardando" (click)="eliminar()">Eliminar</button>
-    </div>
-  </form>
-</main>
-<p class="cargando" role="status" *ngIf="!formulario">{{ datos.perfumes ? 'Este perfume no existe.' : 'Cargando el perfume…' }}</p>
+    <form class="formulario" [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="grupo">
+        <label class="campo">Nombre <input class="caja" formControlName="nombre" /><app-error-campo [control]="formulario.get('nombre')"></app-error-campo></label>
+        <label class="campo">Marca <input class="caja" formControlName="marca" /><app-error-campo [control]="formulario.get('marca')"></app-error-campo></label>
+      </div>
+      <div class="grupo">
+        <label class="campo">
+          Familia de olor
+          <select class="caja" formControlName="familia">
+            <option value="">Sin familia</option>
+            @for (familia of familias; track familia) {
+              <option [value]="familia.nombre">{{ familia.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          Para
+          <select class="caja" formControlName="genero">
+            <option value="" disabled>Elija</option>
+            @for (genero of generos; track genero) {
+              <option [value]="genero.valor">{{ genero.texto }}</option>
+            }
+          </select>
+          <app-error-campo [control]="formulario.get('genero')"></app-error-campo>
+        </label>
+        <label class="campo corto">Color de fondo <input class="caja" type="color" formControlName="color" /></label>
+      </div>
+      @if (formulario.get('color').invalid) {
+        <span class="error" role="alert">Elija un color más claro: el texto no se leería.</span>
+      }
+      <div class="grupo">
+        <label class="campo">Al aplicarlo <input class="caja" formControlName="notasSalida" placeholder="Menta, limón y manzana" /><app-error-campo [control]="formulario.get('notasSalida')"></app-error-campo></label>
+        <label class="campo">Cuando se seca <input class="caja" formControlName="notasFondo" placeholder="Vainilla y maderas" /><app-error-campo [control]="formulario.get('notasFondo')"></app-error-campo></label>
+      </div>
+      <label class="campo">Descripción <textarea class="caja" rows="3" formControlName="descripcion"></textarea><app-error-campo [control]="formulario.get('descripcion')"></app-error-campo></label>
+      <div class="grupo">
+        <label class="campo corto">Precio de venta (₡) <input class="caja" type="number" step="any" formControlName="precioVenta" /><app-error-campo [control]="formulario.get('precioVenta')"></app-error-campo></label>
+        <label class="campo corto">Precio de compra (₡) <input class="caja" type="number" step="any" formControlName="precioCompra" /><app-error-campo [control]="formulario.get('precioCompra')"></app-error-campo></label>
+        <label class="campo corto">IVA (%) <input class="caja" type="number" formControlName="iva" /><app-error-campo [control]="formulario.get('iva')"></app-error-campo></label>
+      </div>
+      <div class="grupo">
+        <label class="campo corto">Contenido <input class="caja" formControlName="presentacion" placeholder="100ml" /><app-error-campo [control]="formulario.get('presentacion')"></app-error-campo></label>
+        <label class="campo corto">Existencias <input class="caja" type="number" formControlName="stock" /><app-error-campo [control]="formulario.get('stock')"></app-error-campo></label>
+        <label class="campo corto">
+          Estado
+          <select class="caja" formControlName="estado">
+            <option>Activo</option>
+            <option>Inactivo</option>
+          </select>
+        </label>
+      </div>
+      @if (demo) {
+        <p>En la demostración no se suben fotos.</p>
+      }
+      @if (demo === null) {
+        <label class="campo">
+          Foto del frasco, mejor con fondo blanco
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="elegirFoto($event)" />
+        </label>
+      }
+      <div class="acciones">
+        <button type="submit" class="pildora llena grande" [disabled]="formulario.invalid || procesando || guardando">Guardar perfume</button>
+        <a class="enlace" routerLink="/gestion/perfumes">Cancelar</a>
+        @if (perfume) {
+          <button type="button" class="enlace eliminar" [disabled]="guardando" (click)="eliminar()">Eliminar</button>
+        }
+      </div>
+    </form>
+  </main>
+}
+@if (!formulario) {
+  <p class="cargando" role="status">{{ datos.perfumes ? 'Este perfume no existe.' : 'Cargando el perfume…' }}</p>
+}

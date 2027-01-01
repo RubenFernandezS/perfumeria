@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, switchMap } from 'rxjs';
@@ -15,6 +15,8 @@ const PARECIDOS = 6;
   selector: 'app-ficha',
   templateUrl: './ficha.component.html',
   styleUrls: ['./ficha.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FichaComponent implements OnInit, OnDestroy {
   public perfume: Perfume = null;

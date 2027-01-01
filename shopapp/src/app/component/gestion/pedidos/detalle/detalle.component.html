@@ -1,57 +1,67 @@
-<main class="articulos" *ngIf="pedido">
-  <div>
-    <div class="cabecera">
-      <div>
-        <a class="enlace" routerLink="/gestion/pedidos"><span aria-hidden="true">←</span> Volver a los pedidos</a>
-        <h1>Pedido {{ pedido.idFactura }}</h1>
-        <p>{{ pedido.nombreCliente || pedido.idCliente }}</p>
-        <p class="nota" *ngIf="enviado">
-          Ya se envió, así que los artículos no se pueden cambiar. Si fue un error, guárdelo antes como pendiente.
-        </p>
-      </div>
-    </div>
-    <article class="articulo" *ngFor="let linea of quedan" [style.background]="datos.perfume(linea.concepto.idPerfume)?.color">
-      <img [appFoto]="datos.perfume(linea.concepto.idPerfume)?.rutaImagen" alt="" />
-      <div>
-        <div class="titulo">
-          <div>
-            <h2>{{ nombre(linea) }}</h2>
-            {{ datos.perfume(linea.concepto.idPerfume)?.marca }}
-          </div>
-          <button type="button" class="enlace" *ngIf="!enviado" [attr.aria-label]="'Quitar ' + nombre(linea) + ' del pedido'" (click)="linea.quitado = true">Quitar</button>
-        </div>
-        <div class="controles">
-          <ng-container *ngIf="!enviado; else fijo">
-            <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + nombre(linea)">
-              <button type="button" aria-label="Quitar uno" [disabled]="linea.cantidad <= 1" (click)="linea.cantidad = linea.cantidad - 1">−</button>
-              <span aria-live="polite">{{ linea.cantidad }}</span>
-              <button type="button" aria-label="Agregar uno" [disabled]="linea.cantidad >= 1000" (click)="linea.cantidad = linea.cantidad + 1">+</button>
-            </div>
-            <label class="precio">Precio <input class="caja" type="number" min="0" max="999999" step="any" [(ngModel)]="linea.precio" /></label>
-          </ng-container>
-          <ng-template #fijo>{{ linea.cantidad }} a {{ linea.precio | precio }}</ng-template>
-          <strong>{{ linea.cantidad * linea.precio | precio }}</strong>
-        </div>
-      </div>
-    </article>
-    <p class="vacio" *ngIf="!quedan.length">El pedido quedó sin artículos. Elimínelo o salga sin guardar.</p>
-  </div>
-
-  <div class="resumen">
-    <label class="campo">
-      Estado
-      <select class="caja" [(ngModel)]="estado">
-        <option>Pendiente</option>
-        <option>Enviado</option>
-      </select>
-    </label>
-    <label class="campo">Fecha <input class="caja" type="date" [(ngModel)]="fecha" /></label>
+@if (pedido) {
+  <main class="articulos">
     <div>
-      <p class="suma"><span>Subtotal sin IVA</span><span>{{ total - iva | precio }}</span></p>
-      <p class="suma"><span>IVA incluido</span><span>{{ iva | precio }}</span></p>
-      <p class="suma total"><span>Total</span><span>{{ total | precio }}</span></p>
+      <div class="cabecera">
+        <div>
+          <a class="enlace" routerLink="/gestion/pedidos"><span aria-hidden="true">←</span> Volver a los pedidos</a>
+          <h1>Pedido {{ pedido.idFactura }}</h1>
+          <p>{{ pedido.nombreCliente || pedido.idCliente }}</p>
+          @if (enviado) {
+            <p class="nota">
+              Ya se envió, así que los artículos no se pueden cambiar. Si fue un error, guárdelo antes como pendiente.
+            </p>
+          }
+        </div>
+      </div>
+      @for (linea of quedan; track linea) {
+        <article class="articulo" [style.background]="datos.perfume(linea.concepto.idPerfume)?.color">
+          <img [appFoto]="datos.perfume(linea.concepto.idPerfume)?.rutaImagen" alt="" />
+          <div>
+            <div class="titulo">
+              <div>
+                <h2>{{ nombre(linea) }}</h2>
+                {{ datos.perfume(linea.concepto.idPerfume)?.marca }}
+              </div>
+              @if (!enviado) {
+                <button type="button" class="enlace" [attr.aria-label]="'Quitar ' + nombre(linea) + ' del pedido'" (click)="linea.quitado = true">Quitar</button>
+              }
+            </div>
+            <div class="controles">
+              @if (!enviado) {
+                <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + nombre(linea)">
+                  <button type="button" aria-label="Quitar uno" [disabled]="linea.cantidad <= 1" (click)="linea.cantidad = linea.cantidad - 1">−</button>
+                  <span aria-live="polite">{{ linea.cantidad }}</span>
+                  <button type="button" aria-label="Agregar uno" [disabled]="linea.cantidad >= 1000" (click)="linea.cantidad = linea.cantidad + 1">+</button>
+                </div>
+                <label class="precio">Precio <input class="caja" type="number" min="0" max="999999" step="any" [(ngModel)]="linea.precio" /></label>
+              } @else {
+                {{ linea.cantidad }} a {{ linea.precio | precio }}
+              }
+              <strong>{{ linea.cantidad * linea.precio | precio }}</strong>
+            </div>
+          </div>
+        </article>
+      }
+      @if (!quedan.length) {
+        <p class="vacio">El pedido quedó sin artículos. Elimínelo o salga sin guardar.</p>
+      }
     </div>
-    <button type="button" class="pildora llena grande" [disabled]="guardando || !valido" (click)="guardar()">Guardar cambios</button>
-    <button type="button" class="enlace eliminar" [disabled]="guardando" (click)="eliminar()">Eliminar el pedido</button>
-  </div>
-</main>
+    <div class="resumen">
+      <label class="campo">
+        Estado
+        <select class="caja" [(ngModel)]="estado">
+          <option>Pendiente</option>
+          <option>Enviado</option>
+        </select>
+      </label>
+      <label class="campo">Fecha <input class="caja" type="date" [(ngModel)]="fecha" /></label>
+      <div>
+        <p class="suma"><span>Subtotal sin IVA</span><span>{{ total - iva | precio }}</span></p>
+        <p class="suma"><span>IVA incluido</span><span>{{ iva | precio }}</span></p>
+        <p class="suma total"><span>Total</span><span>{{ total | precio }}</span></p>
+      </div>
+      <button type="button" class="pildora llena grande" [disabled]="guardando || !valido" (click)="guardar()">Guardar cambios</button>
+      <button type="button" class="enlace eliminar" [disabled]="guardando" (click)="eliminar()">Eliminar el pedido</button>
+    </div>
+  </main>
+}

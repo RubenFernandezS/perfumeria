@@ -1,4 +1,4 @@
-import { Component, DoCheck, OnInit } from '@angular/core';
+import { Component, DoCheck, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -18,6 +18,8 @@ const COLOR_INICIAL = '#f0d1cf';
   selector: 'app-editar-perfume',
   templateUrl: './editar-perfume.component.html',
   styleUrls: ['./editar-perfume.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class EditarPerfumeComponent implements OnInit, DoCheck {
   public readonly familias = FAMILIAS;

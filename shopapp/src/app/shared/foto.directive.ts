@@ -5,6 +5,7 @@ const RESPALDO = 'assets/img/perfume.png';
 /** Foto de un perfume: carga diferida y, si falta o falla, imagen genérica. */
 @Directive({
   selector: 'img[appFoto]',
+  standalone: false,
 })
 export class FotoDirective implements OnChanges {
   @Input('appFoto') ruta: string;

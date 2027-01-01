@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, concat, last } from 'rxjs';
 import { Concepto } from 'src/app/model/concepto';
@@ -20,6 +20,8 @@ interface Linea {
   selector: 'app-detalle',
   templateUrl: './detalle.component.html',
   styleUrls: ['./detalle.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class DetalleComponent implements OnInit {
   public pedido: Pedido = null;

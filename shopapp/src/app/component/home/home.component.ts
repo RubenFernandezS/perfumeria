@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Perfume } from 'src/app/model/perfume';
@@ -14,6 +14,8 @@ const DESTACADOS = 7;
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class HomeComponent implements OnInit, OnDestroy {
   public perfumes: Perfume[] = [];
@@ -111,10 +113,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   verTodos() {
     this.todos = true;
     this.recordar();
-  }
-
-  porId(_: number, perfume: Perfume) {
-    return perfume.id;
   }
 
   private aplicarFiltros() {

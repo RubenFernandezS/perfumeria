@@ -32,7 +32,7 @@ Tienda de perfumes en línea con catálogo, carrito, pedidos y gestión. Es un p
 
 | Parte | Con qué |
 |---|---|
-| Página | Angular 16, TypeScript, CSS propio |
+| Página | Angular 22, TypeScript, CSS propio |
 | API | ASP.NET Core en .NET 10, Dapper |
 | Base de datos | MySQL 8 |
 | Servidor | Ubuntu 22.04, nginx, systemd |
@@ -55,7 +55,7 @@ edu-final.sql Tablas de la base
 
 ## Probarlo en su computadora
 
-Necesita el SDK de .NET 10, Node 18 o posterior y MySQL 8. Los comandos se ejecutan desde la raíz del proyecto.
+Necesita el SDK de .NET 10, Node 24.15 o posterior y MySQL 8. Los comandos se ejecutan desde la raíz del proyecto.
 
 1. Cree la base. El nombre debe terminar en `_demo`:
 

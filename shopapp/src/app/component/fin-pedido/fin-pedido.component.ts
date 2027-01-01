@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Pedido } from 'src/app/model/pedido';
 
@@ -7,7 +7,9 @@ import { DemoService } from 'src/app/services/demo.service';
 @Component({
   selector: 'app-fin-pedido',
   templateUrl: './fin-pedido.component.html',
-  styleUrls: ['./fin-pedido.component.css']
+  styleUrls: ['./fin-pedido.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class FinPedidoComponent implements OnInit {
 

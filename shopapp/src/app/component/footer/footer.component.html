@@ -1,8 +1,10 @@
 <footer>
   <span class="marca"><app-logo [alto]="64"></app-logo>Perfumería</span>
-  <p *ngIf="demoService.demo | async as demo">
-    Esta tienda es una demostración con pedidos y clientes inventados. Todo vuelve a su estado inicial cada
-    {{ demo.horasReinicio }} horas.
-  </p>
+  @if (demoService.demo | async; as demo) {
+    <p>
+      Esta tienda es una demostración con pedidos y clientes inventados. Todo vuelve a su estado inicial cada
+      {{ demo.horasReinicio }} horas.
+    </p>
+  }
   <a href="https://ferseg.cloud">Ver el portafolio</a>
 </footer>

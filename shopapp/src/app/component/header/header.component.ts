@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Demo } from 'src/app/model/demo';
 import { Sesion } from 'src/app/model/sesion';
@@ -10,6 +10,8 @@ import { DemoService } from 'src/app/services/demo.service';
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class HeaderComponent {
   @Input() enGestion = false;

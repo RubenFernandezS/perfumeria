@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Cliente } from 'src/app/model/cliente';
 import { Demo } from 'src/app/model/demo';
@@ -11,6 +11,8 @@ import { GestionDatosService } from '../gestion-datos.service';
   selector: 'app-client',
   templateUrl: './client.component.html',
   styleUrls: ['./client.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class ClientComponent implements OnInit {
   public readonly campos = CAMPOS_CLIENTE;
