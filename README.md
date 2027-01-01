@@ -39,7 +39,7 @@ Tienda de perfumes en línea con catálogo, carrito, pedidos y gestión. Es un p
 
 ```
 shopapp/      Página en Angular
-shop_api/     API: WS-EDU (controladores), WS-EDU.Datas (consultas) y WS-EDU.Model
+shop_api/     API: WS-EDU (controladores), WS-EDU.Datas (consultas), WS-EDU.Model y WS-EDU.Pruebas
 despliegue/   Empaquetado, instalador, migración y configuración de nginx
 edu-final.sql Tablas de la base
 ```
@@ -86,6 +86,21 @@ Necesita el SDK de .NET 10, Node 24.15 o posterior y MySQL 8. Los comandos se ej
    npm ci
    npm start
    ```
+
+## Pruebas
+
+```
+cd shopapp
+npm test -- --no-watch
+
+cd ../shop_api
+dotnet test
+```
+
+- **Página** (Vitest): el carrito guardado en el navegador, el IVA y la pantalla de compra, incluidos los cambios de precio, lo agotado y los rechazos del servidor.
+- **API** (xUnit): compras por HTTP contra un MySQL real. Comprueban que nadie pueda alterar el precio, que el último frasco se venda una sola vez y que un pedido rechazado no guarde nada.
+
+Las de la API usan la conexión del paso 2, pero crean una base propia y la borran al terminar. El usuario de MySQL necesita permiso para crear bases. Detenga antes la API: en Windows no se puede compilar mientras corre.
 
 ## Publicarlo
 

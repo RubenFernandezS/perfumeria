@@ -15,7 +15,6 @@ const LIMITE_INACTIVIDAD = 15 * 60 * 1000;
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
-  title = 'shop-app';
   public avisoInactividad = false;
   public enGestion = false;
 
