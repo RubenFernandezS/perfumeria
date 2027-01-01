@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Pedido } from 'src/app/model/pedido';
 import { mensajeError } from 'src/app/services/api.interceptor';
 import { PedidoService } from 'src/app/services/pedido.service';
@@ -15,8 +16,9 @@ export class MisPedidosComponent implements OnInit {
   // Sin valor mientras no llegan
   public pedidos?: Pedido[];
   public error = '';
+  public cancelando = false;
 
-  constructor(private pedidoService: PedidoService) {}
+  constructor(private pedidoService: PedidoService, private snackBar: MatSnackBar) {}
 
   ngOnInit() {
     this.cargar();
@@ -27,6 +29,24 @@ export class MisPedidosComponent implements OnInit {
     this.pedidoService.getMisPedidos().subscribe({
       next: (pedidos) => (this.pedidos = pedidos),
       error: (error) => (this.error = mensajeError(error)),
+    });
+  }
+
+  /** El foco pasa al estado: el botón que se usó desaparece. */
+  cancelar(pedido: Pedido, estado: HTMLElement) {
+    this.cancelando = true;
+    this.pedidoService.cancelar(pedido.idFactura).subscribe({
+      next: () => {
+        this.cancelando = false;
+        pedido.estado = 'Cancelado';
+        estado.focus();
+      },
+      error: (error) => {
+        this.cancelando = false;
+        this.snackBar.open(mensajeError(error), '', { duration: 6000 });
+        // Pudo enviarse mientras tanto: se muestra como está ahora
+        this.cargar();
+      },
     });
   }
 

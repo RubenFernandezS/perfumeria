@@ -6,6 +6,8 @@ namespace WS_EDU.Model
     {
         public const string Pendiente = "Pendiente";
         public const string Enviado = "Enviado";
+        /// <summary>Es definitivo: conserva la venta, pero ya no admite cambios.</summary>
+        public const string Cancelado = "Cancelado";
 
         public int IdFactura { get; set; }
         public int IdCliente { get; set; }
@@ -34,6 +36,6 @@ namespace WS_EDU.Model
     {
         [Range(1, int.MaxValue)] public int IdFactura { get; set; }
         public DateTime Fecha { get; set; }
-        [Required, RegularExpression("Pendiente|Enviado")] public string Estado { get; set; } = "";
+        [Required, RegularExpression("Pendiente|Enviado|Cancelado")] public string Estado { get; set; } = "";
     }
 }

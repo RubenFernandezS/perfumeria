@@ -21,6 +21,21 @@ public class CompraPruebas(Tienda tienda) : IClassFixture<Tienda>
         return (await respuesta.Content.ReadFromJsonAsync<Pedido>(Cancelar))!;
     }
 
+    private static Task<HttpResponseMessage> CancelarComo(HttpClient quien, Pedido pedido) =>
+        quien.PutAsync($"/api/Pedido/{pedido.IdFactura}/cancelar", null, Cancelar);
+
+    private Task<HttpResponseMessage> CambiarEstado(Pedido pedido, string estado) =>
+        tienda.Admin.PutAsJsonAsync("/api/Pedido", new { pedido.IdFactura, pedido.Fecha, estado }, Cancelar);
+
+    private Task<HttpResponseMessage> QuitarArticulo(Pedido pedido) =>
+        tienda.Admin.DeleteAsync($"/api/Pedido/deleteConcepto/{pedido.LstConceptos[0].IdConcepto}", Cancelar);
+
+    private Task<HttpResponseMessage> Eliminar(Pedido pedido) =>
+        tienda.Admin.DeleteAsync($"/api/Pedido/{pedido.IdFactura}", Cancelar);
+
+    private async Task<Pedido> Buscar(Pedido pedido) =>
+        (await tienda.Admin.GetFromJsonAsync<Pedido>($"/api/Pedido/getPedido/{pedido.IdFactura}", Cancelar))!;
+
     [Fact]
     public async Task CobraElPrecioDeLaBaseYDescuentaLasExistencias()
     {
@@ -80,26 +95,99 @@ public class CompraPruebas(Tienda tienda) : IClassFixture<Tienda>
         var pedido = await Leer(await Comprar(tienda.Cliente, (Eros, 3)));
         Assert.Equal(7, await tienda.Stock(Eros));
 
-        var respuesta = await tienda.Admin.DeleteAsync($"/api/Pedido/{pedido.IdFactura}", Cancelar);
+        var respuesta = await Eliminar(pedido);
 
         Assert.Equal(HttpStatusCode.NoContent, respuesta.StatusCode);
         Assert.Equal(10, await tienda.Stock(Eros));
     }
 
     [Fact]
-    public async Task LosArticulosDeUnPedidoEnviadoYaNoCambian()
+    public async Task CancelarUnPedidoPropioDevuelveLosFrascosUnaSolaVez()
+    {
+        tienda.Requerir();
+        await tienda.PonerStock(Eros, 10);
+        await tienda.PonerStock(Yara, 10);
+        var pedido = await Leer(await Comprar(tienda.Cliente, (Eros, 3), (Yara, 1)));
+
+        // Como varios clics seguidos
+        var respuestas = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => CancelarComo(tienda.Cliente, pedido)));
+
+        Assert.All(respuestas, r => Assert.Equal(HttpStatusCode.NoContent, r.StatusCode));
+        Assert.Equal((10, 10), (await tienda.Stock(Eros), await tienda.Stock(Yara)));
+        // La venta sigue registrada, con sus artículos
+        var guardado = await Buscar(pedido);
+        Assert.Equal((Pedido.Cancelado, 215000m, 2), (guardado.Estado, guardado.Total, guardado.LstConceptos.Count));
+    }
+
+    [Fact]
+    public async Task UnClienteNoCancelaPedidosAjenosNiEnviados()
+    {
+        tienda.Requerir();
+        await tienda.PonerStock(Eros, 10);
+        var ajeno = await Leer(await Comprar(tienda.Admin, (Eros, 1)));
+        var enviado = await Leer(await Comprar(tienda.Cliente, (Eros, 1)));
+        await CambiarEstado(enviado, Pedido.Enviado);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await CancelarComo(tienda.Visitante, ajeno)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await CancelarComo(tienda.Cliente, ajeno)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await CancelarComo(tienda.Cliente, enviado)).StatusCode);
+        Assert.Equal((Pedido.Pendiente, Pedido.Enviado, 8),
+            ((await Buscar(ajeno)).Estado, (await Buscar(enviado)).Estado, await tienda.Stock(Eros)));
+    }
+
+    [Fact]
+    public async Task UnPedidoCanceladoYaNoCambia()
     {
         tienda.Requerir();
         await tienda.PonerStock(Eros, 10);
         var pedido = await Leer(await Comprar(tienda.Cliente, (Eros, 3)));
-        await tienda.Admin.PutAsJsonAsync("/api/Pedido",
-            new { pedido.IdFactura, pedido.Fecha, Estado = Pedido.Enviado }, Cancelar);
+        Assert.Equal(HttpStatusCode.OK, (await CambiarEstado(pedido, Pedido.Cancelado)).StatusCode);
+        Assert.Equal(10, await tienda.Stock(Eros));
 
-        var respuesta = await tienda.Admin.DeleteAsync(
-            $"/api/Pedido/deleteConcepto/{pedido.LstConceptos[0].IdConcepto}", Cancelar);
+        // Lo que mandaría una pantalla abierta desde antes
+        Assert.Equal(HttpStatusCode.BadRequest, (await CambiarEstado(pedido, Pedido.Pendiente)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await CambiarEstado(pedido, Pedido.Enviado)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await QuitarArticulo(pedido)).StatusCode);
+        Assert.Equal(Pedido.Cancelado, (await Buscar(pedido)).Estado);
 
-        Assert.Equal(HttpStatusCode.BadRequest, respuesta.StatusCode);
-        Assert.Equal(7, await tienda.Stock(Eros));
+        // Sus frascos ya habían vuelto: eliminarlo no los suma otra vez
+        Assert.Equal(HttpStatusCode.NoContent, (await Eliminar(pedido)).StatusCode);
+        Assert.Equal(10, await tienda.Stock(Eros));
+    }
+
+    [Fact]
+    public async Task UnPedidoEnviadoNoSePierdeNiDevuelveFrascos()
+    {
+        tienda.Requerir();
+        await tienda.PonerStock(Eros, 10);
+        var pedido = await Leer(await Comprar(tienda.Cliente, (Eros, 3)));
+        await CambiarEstado(pedido, Pedido.Enviado);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await QuitarArticulo(pedido)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Eliminar(pedido)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await CambiarEstado(pedido, Pedido.Cancelado)).StatusCode);
+
+        var guardado = await Buscar(pedido);
+        Assert.Equal((Pedido.Cancelado, 1, 7), (guardado.Estado, guardado.LstConceptos.Count, await tienda.Stock(Eros)));
+    }
+
+    [Fact]
+    public async Task ComprarYCancelarALaVezNoSeBloqueaNiDescuadra()
+    {
+        tienda.Requerir();
+        int[] perfumes = [2, Eros, 5, 7, 12, 24, Yara, 41];
+        foreach (var id in perfumes) await tienda.PonerStock(id, 1000);
+
+        for (var ronda = 0; ronda < 5; ronda++)
+            await Task.WhenAll(Enumerable.Range(0, 30).Select(async i =>
+            {
+                // Cada compra lleva cuatro perfumes que se cruzan con los de las demás
+                var articulos = Enumerable.Range(0, 4).Select(n => (perfumes[(i + n * 3) % perfumes.Length], 1)).ToArray();
+                var pedido = await Leer(await Comprar(tienda.Cliente, articulos));
+                Assert.Equal(HttpStatusCode.NoContent, (await CancelarComo(tienda.Cliente, pedido)).StatusCode);
+            }));
+
+        foreach (var id in perfumes) Assert.Equal(1000, await tienda.Stock(id));
     }
 
     [Fact]

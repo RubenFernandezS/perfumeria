@@ -24,6 +24,11 @@ export class PedidoService {
     return this.http.get<Pedido[]>(`${this.url}/Pedido/mios`);
   }
 
+  /** Uno propio que no se haya enviado. */
+  cancelar(id: number): Observable<void> {
+    return this.http.put<void>(`${this.url}/Pedido/${id}/cancelar`, null);
+  }
+
   //Obtiene todos los pedidos
   getAllPedidos(): Observable<Pedido[]> {
     return this.http.get<Pedido[]>(`${this.url}/Pedido`);

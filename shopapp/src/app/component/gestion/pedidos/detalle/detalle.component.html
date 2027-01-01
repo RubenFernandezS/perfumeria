@@ -6,7 +6,9 @@
           <a class="enlace" routerLink="/gestion/pedidos"><span aria-hidden="true">←</span> Volver a los pedidos</a>
           <h1>Pedido {{ pedido.idFactura }}</h1>
           <p>{{ pedido.nombreCliente || pedido.idCliente }}</p>
-          @if (enviado) {
+          @if (cancelado) {
+            <p class="nota">Está cancelado: queda registrado, pero ya no se puede cambiar.</p>
+          } @else if (!pendiente) {
             <p class="nota">
               Ya se envió, así que los artículos no se pueden cambiar. Si fue un error, guárdelo antes como pendiente.
             </p>
@@ -22,12 +24,12 @@
                 <h2>{{ nombre(linea) }}</h2>
                 {{ datos.perfume(linea.concepto.idPerfume)?.marca }}
               </div>
-              @if (!enviado) {
+              @if (pendiente) {
                 <button type="button" class="enlace" [attr.aria-label]="'Quitar ' + nombre(linea) + ' del pedido'" (click)="linea.quitado = true">Quitar</button>
               }
             </div>
             <div class="controles">
-              @if (!enviado) {
+              @if (pendiente) {
                 <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + nombre(linea)">
                   <button type="button" aria-label="Quitar uno" [disabled]="linea.cantidad <= 1" (click)="linea.cantidad = linea.cantidad - 1">−</button>
                   <span aria-live="polite">{{ linea.cantidad }}</span>
@@ -49,19 +51,30 @@
     <div class="resumen">
       <label class="campo">
         Estado
-        <select class="caja" [(ngModel)]="estado">
+        <select class="caja" [(ngModel)]="estado" [disabled]="cancelado">
           <option>Pendiente</option>
           <option>Enviado</option>
+          <option>Cancelado</option>
         </select>
       </label>
-      <label class="campo">Fecha <input class="caja" type="date" [(ngModel)]="fecha" /></label>
+      @if (estado === 'Cancelado' && !cancelado) {
+        <p role="status">
+          {{ pendiente ? 'Sus frascos vuelven a las existencias.' : 'Ya se envió, así que sus frascos no vuelven a las existencias.' }}
+          Después de guardar no se puede reactivar.
+        </p>
+      }
+      <label class="campo">Fecha <input class="caja" type="date" [(ngModel)]="fecha" [disabled]="cancelado" /></label>
       <div>
         <p class="suma"><span>Subtotal sin IVA</span><span>{{ total - iva | precio }}</span></p>
         <p class="suma"><span>IVA incluido</span><span>{{ iva | precio }}</span></p>
         <p class="suma total"><span>Total</span><span>{{ total | precio }}</span></p>
       </div>
-      <button type="button" class="pildora llena grande" [disabled]="guardando || !valido" (click)="guardar()">Guardar cambios</button>
-      <button type="button" class="enlace eliminar" [disabled]="guardando" (click)="eliminar()">Eliminar el pedido</button>
+      @if (!cancelado) {
+        <button type="button" class="pildora llena grande" [disabled]="guardando || !valido" (click)="guardar()">Guardar cambios</button>
+      }
+      @if (pendiente || cancelado) {
+        <button type="button" class="enlace eliminar" [disabled]="guardando" (click)="eliminar()">Eliminar el pedido</button>
+      }
     </div>
   </main>
 }

@@ -16,6 +16,7 @@ export class PedidosComponent {
   public readonly opciones = [
     { texto: 'Por enviar', estado: 'Pendiente' },
     { texto: 'Enviados', estado: 'Enviado' },
+    { texto: 'Cancelados', estado: 'Cancelado' },
     { texto: 'Todos', estado: '' },
   ];
   /** Cuadros que caben en una fila; el resto se dice con un número. */
@@ -34,7 +35,7 @@ export class PedidosComponent {
     const n = this.visibles.length;
     const pedidos = n === 1 ? 'pedido' : 'pedidos';
     if (this.filtro === 'Pendiente') return n ? `${n} ${pedidos} por enviar` : 'No hay pedidos por enviar';
-    return this.filtro ? `${n} ${pedidos} ${n === 1 ? 'enviado' : 'enviados'}` : `${n} ${pedidos}`;
+    return this.filtro ? `${n} ${pedidos} ${this.filtro.toLowerCase()}${n === 1 ? '' : 's'}` : `${n} ${pedidos}`;
   }
 
   cuantos(estado: string): number {
@@ -87,6 +88,8 @@ export class PedidosComponent {
       error: (error) => {
         this.guardando = false;
         this.datos.error(error);
+        // El cliente pudo cancelarlo mientras tanto: se muestra como está ahora
+        this.datos.cargarPedidos();
       },
     });
   }

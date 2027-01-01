@@ -89,7 +89,12 @@ namespace WS_EDU.Datas
         {
             await using var db = await _mysql.AbrirAsync();
             await using var tx = await db.BeginTransactionAsync();
-            if (await BloquearPedido(db, tx, pedido.IdFactura) == null) return false;
+            var estado = await BloquearPedido(db, tx, pedido.IdFactura);
+            if (estado == null) return false;
+            // Quien tenía la pantalla abierta desde antes no lo revive sin querer
+            if (estado == Pedido.Cancelado) throw new ReglaException("El pedido está cancelado y ya no se puede cambiar");
+
+            if (pedido.Estado == Pedido.Cancelado && estado == Pedido.Pendiente) await DevolverFrascos(db, tx, pedido.IdFactura);
             await db.ExecuteAsync(
                 "UPDATE pedido SET fecha = @Fecha, estado = @Estado WHERE idFactura = @IdFactura",
                 new { pedido.IdFactura, Fecha = pedido.Fecha.Date, pedido.Estado }, tx);
@@ -97,20 +102,35 @@ namespace WS_EDU.Datas
             return true;
         }
 
-        /// <summary>Si el pedido no se había enviado, sus artículos vuelven a las existencias.</summary>
+        /// <summary>Lo pide el comprador, mientras no se haya enviado.</summary>
+        public async Task<bool> CancelarPedido(int id, int idCliente)
+        {
+            await using var db = await _mysql.AbrirAsync();
+            await using var tx = await db.BeginTransactionAsync();
+            var estado = await BloquearPedido(db, tx, id, idCliente);
+            if (estado == null) return false;
+            if (estado == Pedido.Enviado) throw new ReglaException("El pedido ya se envió y no se puede cancelar");
+            // Dos clics seguidos no devuelven los frascos dos veces
+            if (estado == Pedido.Cancelado) return true;
+
+            await DevolverFrascos(db, tx, id);
+            await db.ExecuteAsync("UPDATE pedido SET estado = @Cancelado WHERE idFactura = @id", new { id, Pedido.Cancelado }, tx);
+            await tx.CommitAsync();
+            return true;
+        }
+
+        /// <summary>Uno enviado es una venta: se cancela, para que quede registrado.</summary>
         public async Task<bool> DeletePedido(int id)
         {
             await using var db = await _mysql.AbrirAsync();
             await using var tx = await db.BeginTransactionAsync();
             var estado = await BloquearPedido(db, tx, id);
             if (estado == null) return false;
+            if (estado == Pedido.Enviado)
+                throw new ReglaException("El pedido ya se envió: cancélelo en lugar de eliminarlo, para que quede registrado");
 
-            if (estado != Pedido.Enviado)
-                await db.ExecuteAsync(
-                    @"UPDATE perfume p
-                      JOIN (SELECT idPerfume, SUM(cantidad) AS cantidad FROM concepto WHERE idfactura = @id GROUP BY idPerfume) c
-                        ON c.idPerfume = p.id
-                      SET p.stock = p.stock + c.cantidad", new { id }, tx);
+            // Los de uno cancelado ya volvieron
+            if (estado == Pedido.Pendiente) await DevolverFrascos(db, tx, id);
             await db.ExecuteAsync("DELETE FROM concepto WHERE idfactura = @id", new { id }, tx);
             await db.ExecuteAsync("DELETE FROM pedido WHERE idFactura = @id", new { id }, tx);
             await tx.CommitAsync();
@@ -160,17 +180,20 @@ namespace WS_EDU.Datas
             return pedidos;
         }
 
-        private static Task<string?> BloquearPedido(MySqlConnection db, DbTransaction tx, int id) =>
-            db.ExecuteScalarAsync<string?>("SELECT estado FROM pedido WHERE idFactura = @id FOR UPDATE", new { id }, tx);
+        private static Task<string?> BloquearPedido(MySqlConnection db, DbTransaction tx, int id, int? idCliente = null) =>
+            db.ExecuteScalarAsync<string?>(
+                "SELECT estado FROM pedido WHERE idFactura = @id AND (@idCliente IS NULL OR idCliente = @idCliente) FOR UPDATE",
+                new { id, idCliente }, tx);
 
-        /// <summary>Bloquea primero el pedido, igual que al borrarlo, y no deja tocar uno ya enviado.</summary>
+        /// <summary>Bloquea primero el pedido, igual que al borrarlo, y solo deja tocar uno pendiente.</summary>
         private static async Task<Concepto?> BloquearConcepto(MySqlConnection db, DbTransaction tx, int id)
         {
             var idFactura = await db.ExecuteScalarAsync<int?>(
                 "SELECT idfactura FROM concepto WHERE idConcepto = @id", new { id }, tx);
             if (idFactura == null) return null;
-            if (await BloquearPedido(db, tx, idFactura.Value) == Pedido.Enviado)
-                throw new ReglaException("El pedido ya se envió; sus artículos no se pueden cambiar");
+            var estado = await BloquearPedido(db, tx, idFactura.Value);
+            if (estado != Pedido.Pendiente)
+                throw new ReglaException($"El pedido está {estado?.ToLowerInvariant()}; sus artículos no se pueden cambiar");
             return await db.QueryFirstOrDefaultAsync<Concepto>(
                 SelectConcepto + "WHERE idConcepto = @id FOR UPDATE", new { id }, tx);
         }
@@ -188,6 +211,14 @@ namespace WS_EDU.Datas
             throw new ReglaException(nombre == null
                 ? "Uno de los perfumes ya no existe"
                 : $"No hay suficientes existencias de {nombre}");
+        }
+
+        private static async Task DevolverFrascos(MySqlConnection db, DbTransaction tx, int idFactura)
+        {
+            // Uno por uno y en el mismo orden que la compra: así no se bloquean entre sí
+            var conceptos = await db.QueryAsync<Concepto>(
+                SelectConcepto + "WHERE idfactura = @idFactura ORDER BY idPerfume", new { idFactura }, tx);
+            foreach (var concepto in conceptos) await SumarStock(db, tx, concepto.IdPerfume, concepto.Cantidad);
         }
 
         private static Task SumarStock(MySqlConnection db, DbTransaction tx, int idPerfume, int cantidad) =>

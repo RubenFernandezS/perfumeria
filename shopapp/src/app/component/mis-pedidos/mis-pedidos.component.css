@@ -31,10 +31,23 @@ h2 {
   font-weight: 600;
 }
 
+/* Recibe el foco al cancelar, pero no es un control */
+.estado:focus {
+  outline: none;
+}
+
 .total {
   margin-top: 20px;
   font-size: 26px;
   font-weight: 600;
+}
+
+details {
+  margin-top: 8px;
+}
+
+details p {
+  margin-bottom: 10px;
 }
 
 ul {
@@ -61,7 +74,7 @@ li img {
 }
 
 li strong {
-  margin: 14px 0 auto;
+  margin-top: 14px;
   line-height: 1.15;
 }
 
@@ -83,7 +96,7 @@ li span {
   }
 
   h2,
-  .datos p {
+  .datos > p {
     margin: 0;
     white-space: nowrap;
   }
@@ -93,10 +106,15 @@ li span {
     text-align: right;
   }
 
-  .datos p:last-child {
+  .datos .iva {
     grid-area: 2 / 2 / span 2;
     text-align: right;
     white-space: normal;
+  }
+
+  details {
+    grid-column: 1 / -1;
+    margin-top: 4px;
   }
 
   li {
@@ -106,5 +124,10 @@ li span {
 
   li img {
     height: 110px;
+  }
+
+  /* Las cantidades quedan a la misma altura aunque un nombre ocupe dos líneas */
+  li strong {
+    margin-bottom: auto;
   }
 }

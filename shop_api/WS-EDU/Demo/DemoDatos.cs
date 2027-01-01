@@ -95,8 +95,11 @@ namespace WS_EDU
                     LstConceptos = conceptos
                 });
             }
-            // Quien entra como cliente encuentra así un pedido por enviar y otro enviado
-            pedidos.First(p => p.Estado == Pedido.Pendiente).IdCliente = clientes.First(c => c.Email == Demo.Cliente).Idcliente;
+            foreach (var id in new[] { 13, 24, 35 }) pedidos[id - 1].Estado = Pedido.Cancelado;
+            // Quien entra como cliente encuentra así al menos un pedido de cada estado
+            var cliente = clientes.First(c => c.Email == Demo.Cliente).Idcliente;
+            pedidos.First(p => p.Estado == Pedido.Pendiente).IdCliente = cliente;
+            pedidos.First(p => p.Estado == Pedido.Cancelado).IdCliente = cliente;
             return pedidos;
         }
     }

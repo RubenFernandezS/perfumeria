@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using MySqlConnector;
+using WS_EDU.Model;
 using Xunit;
 
 namespace WS_EDU.Pruebas;
@@ -15,6 +16,17 @@ public class DemoPruebas
         var conexion = Demo.Conexion($"server=localhost;database={configurada}");
 
         Assert.Equal(usada, new MySqlConnectionStringBuilder(conexion).Database);
+    }
+
+    [Fact]
+    public void LaCuentaDeClienteTieneUnPedidoDeCadaEstado()
+    {
+        var datos = DemoDatos.Crear(DateTime.UtcNow);
+        var cliente = datos.Clientes.Single(c => c.Email == Demo.Cliente).Idcliente;
+
+        var estados = datos.Pedidos.Where(p => p.IdCliente == cliente).Select(p => p.Estado).Distinct().Order();
+
+        Assert.Equal([Pedido.Cancelado, Pedido.Enviado, Pedido.Pendiente], estados);
     }
 
     [Fact]

@@ -31,6 +31,11 @@ namespace WS_EDU.Controllers
         [HttpGet("mios")]
         public async Task<IActionResult> GetMios() => Ok(await _pedidos.GetPedidosDe(IdCliente));
 
+        /// <summary>Solo uno propio: uno ajeno responde igual que uno que no existe.</summary>
+        [HttpPut("{id:int}/cancelar")]
+        public async Task<IActionResult> Cancelar(int id) =>
+            await _pedidos.CancelarPedido(id, IdCliente) ? NoContent() : NoExiste();
+
         [HttpGet, Authorize(Roles = Cliente.RolAdmin)]
         public async Task<IActionResult> GetTodos() => Ok(await _pedidos.GetAllPedidos());
 

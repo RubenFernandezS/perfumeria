@@ -30,8 +30,38 @@ describe('Mis pedidos', () => {
 
     expect(texto('h2')).toEqual(['Pedido 46', 'Pedido 29']);
     expect(texto('.estado')).toEqual(['Por enviar', 'Enviado']);
-    expect(texto('section:first-of-type .datos p')).toEqual(['1 ene 2027', 'Por enviar', '₡160 000', 'IVA incluido: ₡18 407']);
+    expect(texto('section:first-of-type .datos > p')).toEqual(['1 ene 2027', 'Por enviar', '₡160 000', 'IVA incluido: ₡18 407']);
     expect(texto('section:first-of-type li')).toEqual(['Yara2 por ₡160 000']);
+  });
+
+  it('el cliente cancela un pedido que no se ha enviado', () => {
+    peticion().flush([{ ...pedido }, { ...pedido, idFactura: 29, estado: 'Enviado' }]);
+    pantalla.detectChanges();
+    // Uno enviado ya no se puede cancelar
+    expect(texto('summary')).toEqual(['Cancelar el pedido']);
+
+    pantalla.nativeElement.querySelector('details button').click();
+    const cancelar = http.expectOne(`${environment.baseUrl}/Pedido/46/cancelar`);
+    expect(cancelar.request.method).toBe('PUT');
+    cancelar.flush(null);
+    pantalla.detectChanges();
+
+    expect(texto('.estado')).toEqual(['Cancelado', 'Enviado']);
+    expect(texto('details')).toEqual([]);
+  });
+
+  it('si el pedido se envió mientras tanto, lo dice y muestra su estado', () => {
+    peticion().flush([pedido]);
+    pantalla.detectChanges();
+
+    pantalla.nativeElement.querySelector('details button').click();
+    http.expectOne(`${environment.baseUrl}/Pedido/46/cancelar`)
+      .flush({ mensaje: 'El pedido ya se envió y no se puede cancelar' }, { status: 400, statusText: 'Bad Request' });
+    peticion().flush([{ ...pedido, estado: 'Enviado' }]);
+    pantalla.detectChanges();
+
+    expect(document.body.textContent).toContain('El pedido ya se envió y no se puede cancelar');
+    expect(texto('.estado')).toEqual(['Enviado']);
   });
 
   it('si no hay pedidos, lleva al catálogo', () => {

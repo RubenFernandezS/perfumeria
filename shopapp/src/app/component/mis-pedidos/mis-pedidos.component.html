@@ -18,9 +18,16 @@
       <div class="datos">
         <h2 [id]="'pedido-' + pedido.idFactura">Pedido {{ pedido.idFactura }}</h2>
         <p>{{ fecha(pedido) }}</p>
-        <p class="estado">{{ estado(pedido) }}</p>
+        <p class="estado" tabindex="-1" #estadoActual>{{ estado(pedido) }}</p>
         <p class="total">{{ pedido.total | precio }}</p>
-        <p>IVA incluido: {{ iva(pedido) | precio }}</p>
+        <p class="iva">IVA incluido: {{ iva(pedido) | precio }}</p>
+        @if (pedido.estado === 'Pendiente') {
+          <details>
+            <summary class="enlace" [attr.aria-label]="'Cancelar el pedido ' + pedido.idFactura">Cancelar el pedido</summary>
+            <p>Un pedido cancelado no se puede reactivar.</p>
+            <button type="button" class="pildora" [disabled]="cancelando" (click)="cancelar(pedido, estadoActual)">Sí, cancelarlo</button>
+          </details>
+        }
       </div>
       <ul>
         @for (concepto of pedido.lstConceptos; track concepto.idConcepto) {

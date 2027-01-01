@@ -9,6 +9,7 @@ namespace WS_EDU.Datas
         Task<Pedido?> GetPedido(int id);
         Task<int> InsertPedido(int idCliente, IEnumerable<ArticuloPedido> articulos);
         Task<bool> UpdatePedido(PedidoEdicion pedido);
+        Task<bool> CancelarPedido(int id, int idCliente);
         Task<bool> DeletePedido(int id);
         Task<bool> UpdateConcepto(Concepto concepto);
         Task<bool> DeleteConcepto(int id);

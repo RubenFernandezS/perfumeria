@@ -62,8 +62,12 @@ export class DetalleComponent implements OnInit {
     });
   }
 
-  get enviado(): boolean {
-    return this.pedido.estado === 'Enviado';
+  get pendiente(): boolean {
+    return this.pedido.estado === 'Pendiente';
+  }
+
+  get cancelado(): boolean {
+    return this.pedido.estado === 'Cancelado';
   }
 
   get quedan(): Linea[] {
@@ -101,7 +105,7 @@ export class DetalleComponent implements OnInit {
           ? this.pedidoService.deleteConcepto(l.concepto.idConcepto)
           : this.pedidoService.updateConcepto({ ...l.concepto, cantidad: l.cantidad, precioUnitario: l.precio }),
       );
-    // El estado va de último: con el pedido enviado, el servidor ya no deja tocar los artículos
+    // El estado va de último: si ya no está pendiente, el servidor no deja tocar los artículos
     concat(...cambios, this.pedidoService.updatePedidos({ idFactura, fecha: this.fecha, estado: this.estado }))
       .pipe(last())
       .subscribe({
@@ -116,7 +120,8 @@ export class DetalleComponent implements OnInit {
 
   eliminar() {
     const { idFactura } = this.pedido;
-    if (!confirm(`¿Eliminar el pedido ${idFactura}? Si no se ha enviado, sus artículos vuelven a las existencias.`)) return;
+    const frascos = this.pendiente ? ' Sus frascos vuelven a las existencias.' : '';
+    if (!confirm(`¿Eliminar el pedido ${idFactura}? No quedará registrado.${frascos}`)) return;
     this.guardando = true;
     this.pedidoService.deletePedidos(idFactura).subscribe({
       next: () => this.salir(`Se eliminó el pedido ${idFactura}.`),
