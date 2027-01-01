@@ -69,6 +69,17 @@ nav a:not(.pildora) {
   }
 }
 
+/* Con la sesión abierta el menú baja a su propio renglón: enlaces a la izquierda y carrito a la derecha */
+@media (max-width: 480px) {
+  nav {
+    flex: 1 0 auto;
+  }
+
+  .pildora {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 350px) {
   .marca {
     font-size: 24px;

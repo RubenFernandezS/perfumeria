@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace WS_EDU.Model
 {
@@ -17,5 +18,10 @@ namespace WS_EDU.Model
         public decimal IvaIncluido => Iva > 0
             ? Math.Round(Subtotal - Subtotal / (1 + Iva), 2, MidpointRounding.AwayFromZero)
             : 0;
+
+        // Del perfume. Solo vienen en los pedidos del cliente: la gestión ya tiene la lista completa
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Nombre { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? RutaImagen { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Color { get; set; }
     }
 }

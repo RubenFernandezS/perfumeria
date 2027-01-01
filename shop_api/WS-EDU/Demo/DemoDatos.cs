@@ -95,6 +95,8 @@ namespace WS_EDU
                     LstConceptos = conceptos
                 });
             }
+            // Quien entra como cliente encuentra así un pedido por enviar y otro enviado
+            pedidos.First(p => p.Estado == Pedido.Pendiente).IdCliente = clientes.First(c => c.Email == Demo.Cliente).Idcliente;
             return pedidos;
         }
     }

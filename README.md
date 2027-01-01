@@ -1,5 +1,7 @@
 # Perfumería
 
+[![Pruebas](https://github.com/RubenFernandezS/perfumeria/actions/workflows/pruebas.yml/badge.svg)](https://github.com/RubenFernandezS/perfumeria/actions/workflows/pruebas.yml)
+
 Tienda de perfumes en línea con catálogo, carrito, pedidos y gestión. Es un proyecto de portafolio: funciona de punta a punta, pero no cobra ni entrega nada.
 
 **[Ver la demostración](https://ferseg.cloud/perfumeria/)**. Se entra con un clic, como cliente o como administrador, sin registrarse. Los datos son inventados y vuelven a su estado inicial cada 6 horas.
@@ -13,6 +15,7 @@ Tienda de perfumes en línea con catálogo, carrito, pedidos y gestión. Es un p
 - Recorrer el catálogo por familia de olor, buscar sin preocuparse por las tildes y filtrar por marca. Los filtros quedan en la dirección, así que se pueden compartir y sobreviven a «atrás».
 - Ver cada perfume en su propia página, con sus notas y otros que huelen parecido.
 - Comprar con el IVA desglosado. El carrito avisa si un precio o las existencias cambiaron.
+- Ver sus pedidos y si ya se enviaron.
 
 **Como administrador**
 
@@ -97,8 +100,8 @@ cd ../shop_api
 dotnet test
 ```
 
-- **Página** (Vitest): el carrito guardado en el navegador, el IVA y la pantalla de compra, incluidos los cambios de precio, lo agotado y los rechazos del servidor.
-- **API** (xUnit): compras por HTTP contra un MySQL real. Comprueban que nadie pueda alterar el precio, que el último frasco se venda una sola vez y que un pedido rechazado no guarde nada.
+- **Página** (Vitest): el carrito guardado en el navegador, el IVA y la pantalla de compra, incluidos los cambios de precio, lo agotado y los rechazos del servidor; y la lista de pedidos del cliente.
+- **API** (xUnit): compras por HTTP contra un MySQL real. Comprueban que nadie pueda alterar el precio, que el último frasco se venda una sola vez, que un pedido rechazado no guarde nada y que cada cliente vea solo sus pedidos.
 
 Las de la API usan la conexión del paso 2, pero crean una base propia y la borran al terminar. El usuario de MySQL necesita permiso para crear bases. Detenga antes la API: en Windows no se puede compilar mientras corre.
 

@@ -23,8 +23,12 @@
     @if (enGestion) {
       <a routerLink="/">Ver la tienda</a>
     }
-    @if (!enGestion && client?.rol === 'admin') {
-      <a routerLink="/gestion">Gestión</a>
+    @if (!enGestion && client) {
+      @if (client.rol === 'admin') {
+        <a routerLink="/gestion">Gestión</a>
+      } @else {
+        <a routerLink="/mis-pedidos">Mis pedidos</a>
+      }
     }
     <!-- En el celular ya está en la barra de la demostración -->
     @if (sesionLista && !client) {

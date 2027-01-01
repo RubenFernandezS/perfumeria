@@ -25,10 +25,23 @@ namespace WS_EDU.Datas
         {
             await using var db = await _mysql.AbrirAsync();
             var pedidos = (await db.QueryAsync<Pedido>(SelectPedido + "ORDER BY idFactura DESC")).ToList();
-            var conceptos = (await db.QueryAsync<Concepto>(SelectConcepto)).ToLookup(c => c.Idfactura);
-            foreach (var pedido in pedidos)
-                pedido.LstConceptos = conceptos[pedido.IdFactura].ToList();
-            return pedidos;
+            return Repartir(await db.QueryAsync<Concepto>(SelectConcepto), pedidos);
+        }
+
+        public async Task<IEnumerable<Pedido>> GetPedidosDe(int idCliente)
+        {
+            await using var db = await _mysql.AbrirAsync();
+            var pedidos = (await db.QueryAsync<Pedido>(
+                SelectPedido + "WHERE p.idCliente = @idCliente ORDER BY idFactura DESC", new { idCliente })).ToList();
+            // Con el nombre y la foto: el perfume pudo salir del catálogo después de la compra
+            var conceptos = await db.QueryAsync<Concepto>(
+                @"SELECT c.idConcepto, c.idfactura, c.cantidad, c.precioUnitario, c.subtotal, c.idPerfume, c.estado, c.iva,
+                         f.nombre, f.rutaImagen, f.color
+                  FROM concepto c
+                  JOIN pedido p ON p.idFactura = c.idfactura
+                  JOIN perfume f ON f.id = c.idPerfume
+                  WHERE p.idCliente = @idCliente", new { idCliente });
+            return Repartir(conceptos, pedidos);
         }
 
         public async Task<Pedido?> GetPedido(int id)
@@ -137,6 +150,14 @@ namespace WS_EDU.Datas
             await RecalcularTotal(db, tx, actual.Idfactura);
             await tx.CommitAsync();
             return true;
+        }
+
+        private static List<Pedido> Repartir(IEnumerable<Concepto> conceptos, List<Pedido> pedidos)
+        {
+            var porPedido = conceptos.ToLookup(c => c.Idfactura);
+            foreach (var pedido in pedidos)
+                pedido.LstConceptos = porPedido[pedido.IdFactura].ToList();
+            return pedidos;
         }
 
         private static Task<string?> BloquearPedido(MySqlConnection db, DbTransaction tx, int id) =>

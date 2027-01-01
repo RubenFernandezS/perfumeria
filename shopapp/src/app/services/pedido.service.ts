@@ -19,6 +19,11 @@ export class PedidoService {
     return this.http.post<Pedido>(`${this.url}/Pedido`, { lstConceptos });
   }
 
+  /** Los de quien tiene la sesión. */
+  getMisPedidos(): Observable<Pedido[]> {
+    return this.http.get<Pedido[]>(`${this.url}/Pedido/mios`);
+  }
+
   //Obtiene todos los pedidos
   getAllPedidos(): Observable<Pedido[]> {
     return this.http.get<Pedido[]>(`${this.url}/Pedido`);

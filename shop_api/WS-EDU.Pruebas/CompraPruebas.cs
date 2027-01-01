@@ -103,11 +103,30 @@ public class CompraPruebas(Tienda tienda) : IClassFixture<Tienda>
     }
 
     [Fact]
-    public async Task SinSesionNoSeCompraYUnClienteNoVeLosPedidos()
+    public async Task CadaQuienVeSoloSusPedidos()
+    {
+        tienda.Requerir();
+        await tienda.PonerStock(Yara, 10);
+        var propio = await Leer(await Comprar(tienda.Cliente, (Yara, 2)));
+        var ajeno = await Leer(await Comprar(tienda.Admin, (Yara, 1)));
+
+        var pedidos = (await tienda.Cliente.GetFromJsonAsync<List<Pedido>>("/api/Pedido/mios", Cancelar))!;
+
+        Assert.NotEqual(propio.IdCliente, ajeno.IdCliente);
+        Assert.All(pedidos, p => Assert.Equal(propio.IdCliente, p.IdCliente));
+        // El más nuevo va primero
+        Assert.Equal(propio.IdFactura, pedidos[0].IdFactura);
+        var articulo = Assert.Single(pedidos[0].LstConceptos);
+        Assert.Equal(("Yara", 2, 160000m), (articulo.Nombre, articulo.Cantidad, articulo.Subtotal));
+    }
+
+    [Fact]
+    public async Task SinSesionNoSeCompraYUnClienteNoVeLosPedidosDeTodos()
     {
         tienda.Requerir();
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await Comprar(tienda.Visitante, (Eros, 1))).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await tienda.Visitante.GetAsync("/api/Pedido/mios", Cancelar)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await tienda.Cliente.GetAsync("/api/Pedido", Cancelar)).StatusCode);
     }
 }

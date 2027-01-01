@@ -9,10 +9,12 @@ import { PerfumesComponent } from './component/gestion/perfumes/perfumes.compone
 import { PedidoComponent } from './component/pedido/pedido.component';
 import { ClienteComponent } from './component/cliente/cliente.component';
 import { FinPedidoComponent } from './component/fin-pedido/fin-pedido.component';
+import { MisPedidosComponent } from './component/mis-pedidos/mis-pedidos.component';
 import { LoginComponent } from './component/cliente/login/login.component';
 import { ClientComponent } from './component/gestion/client/client.component';
 import { PedidosComponent } from './component/gestion/pedidos/pedidos.component';
 import { adminGuard } from './services/admin.guard';
+import { sesionGuard } from './services/sesion.guard';
 import { DetalleComponent } from './component/gestion/pedidos/detalle/detalle.component';
 
 const routes: Routes = [
@@ -22,6 +24,7 @@ const routes: Routes = [
   { path: 'pedido', component: PedidoComponent },
   { path: 'cliente', component: ClienteComponent },
   { path: 'finPedido', component: FinPedidoComponent },
+  { path: 'mis-pedidos', component: MisPedidosComponent, canActivate: [sesionGuard] },
   { path: 'login', component: LoginComponent },
   {
     path: 'gestion',

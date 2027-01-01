@@ -23,6 +23,7 @@ import { PerfumesComponent } from './component/gestion/perfumes/perfumes.compone
 import { HeaderComponent } from './component/header/header.component';
 import { HomeComponent } from './component/home/home.component';
 import { LogoComponent } from './component/logo/logo.component';
+import { MisPedidosComponent } from './component/mis-pedidos/mis-pedidos.component';
 import { PedidoComponent } from './component/pedido/pedido.component';
 import { apiInterceptor } from './services/api.interceptor';
 import { ErrorCampoComponent } from './shared/error-campo.component';
@@ -40,6 +41,7 @@ import { PrecioPipe } from './shared/precio.pipe';
     FichaComponent,
     PedidoComponent,
     FinPedidoComponent,
+    MisPedidosComponent,
     LoginComponent,
     ClienteComponent,
     ErrorComponent,

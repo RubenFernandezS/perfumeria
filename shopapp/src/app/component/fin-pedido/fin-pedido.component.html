@@ -17,7 +17,8 @@
       <p class="suma"><span>Subtotal sin IVA</span><span>{{ pedido.total - iva | precio }}</span></p>
       <p class="suma"><span>IVA incluido</span><span>{{ iva | precio }}</span></p>
       <p class="suma total"><span>Total</span><span>{{ pedido.total | precio }}</span></p>
-      <a class="pildora llena grande" routerLink="/">Volver al catálogo</a>
+      <a class="pildora llena grande" routerLink="/mis-pedidos">Ver mis pedidos</a>
+      <a class="pildora grande" routerLink="/">Volver al catálogo</a>
     </div>
   </main>
 }

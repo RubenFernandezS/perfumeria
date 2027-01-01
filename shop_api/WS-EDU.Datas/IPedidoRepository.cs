@@ -5,6 +5,7 @@ namespace WS_EDU.Datas
     public interface IPedidoRepository
     {
         Task<IEnumerable<Pedido>> GetAllPedidos();
+        Task<IEnumerable<Pedido>> GetPedidosDe(int idCliente);
         Task<Pedido?> GetPedido(int id);
         Task<int> InsertPedido(int idCliente, IEnumerable<ArticuloPedido> articulos);
         Task<bool> UpdatePedido(PedidoEdicion pedido);

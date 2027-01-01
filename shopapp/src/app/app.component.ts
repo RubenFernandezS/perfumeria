@@ -56,9 +56,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // El carrito se conserva: no depende de la sesión
   private cerrarPorInactividad(): void {
-    const { enGestion } = this;
+    // Estas páginas muestran datos de la cuenta: no pueden quedar a la vista
+    const privada = this.enGestion || this.router.url.startsWith('/mis-pedidos');
     this.clientService.logout();
-    if (enGestion) this.router.navigate(['/login']);
+    if (privada) this.router.navigate(['/login']);
     // No es un snackbar: cualquier otro mensaje lo reemplazaría
     this.avisoInactividad = true;
   }

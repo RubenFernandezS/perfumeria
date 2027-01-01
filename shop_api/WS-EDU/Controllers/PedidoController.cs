@@ -18,15 +18,18 @@ namespace WS_EDU.Controllers
             _pedidos = pedidos;
         }
 
-        /// <summary>Lo único que puede hacer un cliente: comprar a su propio nombre.</summary>
+        /// <summary>El comprador siempre es quien tiene la sesión: no se puede comprar a nombre de otro.</summary>
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] PedidoNuevo pedido)
         {
-            var idCliente = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var id = await _pedidos.InsertPedido(idCliente, pedido.LstConceptos);
+            var id = await _pedidos.InsertPedido(IdCliente, pedido.LstConceptos);
             var creado = await _pedidos.GetPedido(id);
             return StatusCode(StatusCodes.Status201Created, creado);
         }
+
+        /// <summary>Solo los de quien tiene la sesión.</summary>
+        [HttpGet("mios")]
+        public async Task<IActionResult> GetMios() => Ok(await _pedidos.GetPedidosDe(IdCliente));
 
         [HttpGet, Authorize(Roles = Cliente.RolAdmin)]
         public async Task<IActionResult> GetTodos() => Ok(await _pedidos.GetAllPedidos());
@@ -53,6 +56,8 @@ namespace WS_EDU.Controllers
         [HttpDelete("deleteConcepto/{id:int}"), Authorize(Roles = Cliente.RolAdmin)]
         public async Task<IActionResult> EliminarConcepto(int id) =>
             await _pedidos.DeleteConcepto(id) ? NoContent() : NoExiste();
+
+        private int IdCliente => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         private IActionResult NoExiste() => NotFound(new Aviso("El pedido o artículo no existe"));
     }

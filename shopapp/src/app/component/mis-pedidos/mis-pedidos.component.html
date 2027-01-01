@@ -1,0 +1,36 @@
+<main>
+  <div class="cabecera">
+    <div>
+      <h1>Mis pedidos</h1>
+      @if (error) {
+        <p role="alert">{{ error }}</p>
+        <button type="button" class="pildora llena grande" (click)="cargar()">Intentar de nuevo</button>
+      } @else if (!pedidos) {
+        <p role="status">Cargando los pedidos…</p>
+      } @else if (!pedidos.length) {
+        <p>Todavía no ha hecho ninguno.</p>
+        <a class="pildora llena grande" routerLink="/" fragment="catalogo">Ver el catálogo</a>
+      }
+    </div>
+  </div>
+  @for (pedido of pedidos; track pedido.idFactura) {
+    <section [attr.aria-labelledby]="'pedido-' + pedido.idFactura">
+      <div class="datos">
+        <h2 [id]="'pedido-' + pedido.idFactura">Pedido {{ pedido.idFactura }}</h2>
+        <p>{{ fecha(pedido) }}</p>
+        <p class="estado">{{ estado(pedido) }}</p>
+        <p class="total">{{ pedido.total | precio }}</p>
+        <p>IVA incluido: {{ iva(pedido) | precio }}</p>
+      </div>
+      <ul>
+        @for (concepto of pedido.lstConceptos; track concepto.idConcepto) {
+          <li [style.background]="concepto.color">
+            <img [appFoto]="concepto.rutaImagen" alt="" />
+            <strong>{{ concepto.nombre }}</strong>
+            <span>{{ concepto.cantidad }} por {{ concepto.subtotal | precio }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</main>

@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Auth } from 'src/app/model/auth';
 import { Demo } from 'src/app/model/demo';
 import { ClienteService } from 'src/app/services/cliente.service';
@@ -24,6 +24,7 @@ export class LoginComponent implements OnInit {
 
   constructor(private clientService: ClienteService,
               private router: Router,
+              private ruta: ActivatedRoute,
               private snackBar: MatSnackBar,
               private demoService: DemoService){}
 
@@ -47,6 +48,8 @@ export class LoginComponent implements OnInit {
       next: (sesion) => {
         if (sesion.rol === 'admin') {
           this.router.navigate(['gestion']);
+        } else if (this.ruta.snapshot.queryParamMap.get('volver') === 'mis-pedidos') {
+          this.router.navigate(['mis-pedidos']);
         } else if (localStorage.getItem('perfumes') != null) {
           this.router.navigate(['pedido']);
         } else {
